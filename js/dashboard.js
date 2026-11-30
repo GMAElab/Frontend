@@ -77,7 +77,7 @@ window.abrirSetup2FA = async function() {
         document.getElementById('2fa-step-2').classList.add('hidden');
 
         const response = await window.api.fetchProtected('2fa/setup', {
-            method: 'GET'
+            method: 'POST'
         });
         const data = await response.json();
 
@@ -259,6 +259,10 @@ function exibirModalTrocaSenhaObrigatoria() {
             });
 
             if (res.ok) {
+                const data = await res.json().catch(() => ({}));
+                if (data.csrf_token) {
+                    localStorage.setItem('csrf_token', data.csrf_token);
+                }
                 const userAtual = JSON.parse(localStorage.getItem('user_data'));
                 userAtual.must_change_password = false;
                 localStorage.setItem('user_data', JSON.stringify(userAtual));
