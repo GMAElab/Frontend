@@ -104,7 +104,8 @@ function badgeDesfecho(t) {
 
 function chipsTags(tags, clicavel) {
     if (!tags || tags.length === 0) return '';
-    return tags.map(tag => `<span class="badge"${clicavel ? ` role="button" tabindex="0" title="Filtrar por esta tag" onclick="event.stopPropagation(); window.filtrarAcervoPorTag('${escT(tag).replace(/'/g, '&#39;')}')"` : ''}>${escT(tag)}</span>`).join(' ');
+    // Tag vai em data-acervo-tag (nunca interpolada em onclick) para evitar XSS.
+    return tags.map(tag => `<span class="badge"${clicavel ? ` role="button" tabindex="0" title="Filtrar por esta tag" data-acervo-tag="${escT(tag)}"` : ''}>${escT(tag)}</span>`).join(' ');
 }
 
 function buscarTarefaEmCache(id) {
@@ -321,6 +322,23 @@ function renderAcervo() {
         <p id="acervo-contador" class="meta mb-sm"></p>
         <div id="acervo-lista" class="entries">${window.UI.loading()}</div>
     `;
+    const listaAcervo = document.getElementById('acervo-lista');
+    if (listaAcervo) {
+        listaAcervo.addEventListener('click', (e) => {
+            const chip = e.target.closest('[data-acervo-tag]');
+            if (!chip) return;
+            e.stopPropagation();
+            window.filtrarAcervoPorTag(chip.dataset.acervoTag);
+        });
+        listaAcervo.addEventListener('keydown', (e) => {
+            if (e.key !== 'Enter' && e.key !== ' ') return;
+            const chip = e.target.closest('[data-acervo-tag]');
+            if (!chip) return;
+            e.preventDefault();
+            e.stopPropagation();
+            window.filtrarAcervoPorTag(chip.dataset.acervoTag);
+        });
+    }
     carregarAcervo();
 }
 

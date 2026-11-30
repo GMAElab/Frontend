@@ -225,18 +225,21 @@ async function loadActiveUsers(container) {
                 ? '<span class="badge badge-accent" title="Possui chave pessoal cifrada vinculada">chave pessoal</span>'
                 : '<span class="badge" title="Usa a chave compartilhada com carimbo de autoria">híbrido (.env)</span>';
 
-            const nomeJs = window.escapeHTML(u.nome).replace(/'/g, "\\'");
+            const nomeAttr = window.escapeHTML(u.nome);
+            const userId = Number(u.id);
+            const temChave = u.has_rspace_key ? '1' : '0';
             let btn = '';
             if (!isActive) {
-                btn = `<div class="row-actions"><button class="link-btn" onclick="openDeepView('usuarios', ${u.id}, 'Usuário')">Ver</button></div>`;
+                btn = `<div class="row-actions"><button type="button" class="link-btn" data-user-action="ver" data-user-id="${userId}">Ver</button></div>`;
             } else {
+                // Dados do usuário vão em atributos data-* (nunca interpolados em onclick) para evitar XSS.
                 btn = `
                     <div class="row-actions">
-                        <button class="link-btn" onclick="openDeepView('usuarios', ${u.id}, 'Usuário')">Editar</button>
-                        <button class="link-btn" onclick="window.configurarRSpaceUsuario(${u.id}, '${nomeJs}', ${!!u.has_rspace_key})">Chave RSpace</button>
-                        <button class="link-btn muted" onclick="window.resetUserPassword(${u.id}, '${nomeJs}')">Nova senha</button>
-                        <button class="link-btn muted" title="Para quando a pessoa perdeu o celular do Autenticador" onclick="window.resetUser2FA(${u.id}, '${nomeJs}')">Resetar 2FA</button>
-                        ${!isSelf ? `<button class="link-btn danger" onclick="adminDelete('usuarios', ${u.id}, 'active')">Bloquear</button>` : ''}
+                        <button type="button" class="link-btn" data-user-action="editar" data-user-id="${userId}">Editar</button>
+                        <button type="button" class="link-btn" data-user-action="rspace" data-user-id="${userId}" data-user-name="${nomeAttr}" data-has-rspace="${temChave}">Chave RSpace</button>
+                        <button type="button" class="link-btn muted" data-user-action="reset-senha" data-user-id="${userId}" data-user-name="${nomeAttr}">Nova senha</button>
+                        <button type="button" class="link-btn muted" title="Para quando a pessoa perdeu o celular do Autenticador" data-user-action="reset-2fa" data-user-id="${userId}" data-user-name="${nomeAttr}">Resetar 2FA</button>
+                        ${!isSelf ? `<button type="button" class="link-btn danger" data-user-action="bloquear" data-user-id="${userId}">Bloquear</button>` : ''}
                     </div>
                 `;
             }
@@ -252,6 +255,28 @@ async function loadActiveUsers(container) {
             </tr>`;
         });
         container.innerHTML = html + '</tbody></table></div>';
+
+        const tabela = container.querySelector('.data-table');
+        if (tabela) {
+            tabela.addEventListener('click', (e) => {
+                const botao = e.target.closest('button[data-user-action]');
+                if (!botao) return;
+                const acao = botao.dataset.userAction;
+                const userId = Number(botao.dataset.userId);
+                const nome = botao.dataset.userName || '';
+                if (acao === 'ver' || acao === 'editar') {
+                    openDeepView('usuarios', userId, 'Usuário');
+                } else if (acao === 'rspace') {
+                    window.configurarRSpaceUsuario(userId, nome, botao.dataset.hasRspace === '1');
+                } else if (acao === 'reset-senha') {
+                    window.resetUserPassword(userId, nome);
+                } else if (acao === 'reset-2fa') {
+                    window.resetUser2FA(userId, nome);
+                } else if (acao === 'bloquear') {
+                    adminDelete('usuarios', userId, 'active');
+                }
+            });
+        }
     } catch (err) { container.innerHTML = window.UI.errorState('Erro ao carregar usuários.'); }
 }
 
