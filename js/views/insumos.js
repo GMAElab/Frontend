@@ -38,7 +38,7 @@
         return Number.isNaN(d.getTime()) ? '' : FORMATO_DATA_HORA.format(d);
     }
 
-    const E = { itens: [], resumo: null, busca: '', categoria: '', alerta: '', ref: null, locais: [] };
+    const E = { itens: [], resumo: null, busca: '', categoria: '', alerta: '', ref: null, locais: [], painel: null, lotesPainel: [] };
     const podeRevisar = () => !!(E.ref && E.ref.pode_revisar);
     const categorias = () => (E.ref && E.ref.categorias) || CATEGORIAS_PADRAO;
     const unidades = () => (E.ref && E.ref.unidades) || UNIDADES_PADRAO;
@@ -82,8 +82,30 @@
         return { pictogramas: [...pictos].sort(), palavra: ws.has('Perigo') ? 'Perigo' : ws.has('Atenção') ? 'Atenção' : null };
     }
 
-    /** Losango GHS compacto (código + nome no title): sinalização visual da NR-26 na tabela e no formulário. */
-    const losango = (codigo) => `<span class="ins-ghs" title="${esc(`${codigo} · ${nomePictograma(codigo)}`)}" aria-label="${esc(`${codigo}, ${nomePictograma(codigo)}`)}"><span>${esc(codigo.slice(3))}</span></span>`;
+    /**
+     * Símbolos simplificados dos 9 pictogramas do GHS, desenhados num quadro de 24px.
+     * Servem para reconhecer o perigo de relance na tela; o rótulo impresso segue o seu próprio desenho.
+     * `.vz` é o vazado (cor da superfície) dentro do símbolo.
+     */
+    const SIMBOLO_GHS = {
+        GHS01: '<circle cx="12" cy="13.6" r="2.6"/><path class="tr" d="M12 7.4v2M8.1 9.4l1.4 1.4M15.9 9.4l-1.4 1.4M7 13.6h2M15 13.6h2"/>',
+        GHS02: '<path d="M12 7c.8 2.4 3.2 3.3 3.2 6.3a3.2 3.2 0 0 1-6.4 0c0-1.6.8-2.4 1.6-3.2 0 1.6.8 2 1.2 2C11.2 10.6 12 9 12 7z"/><rect x="8.6" y="16.6" width="6.8" height="1"/>',
+        GHS03: '<circle class="tr" cx="12" cy="14.8" r="2.3"/><path d="M12 7.2c.6 1.6 2.2 2.2 2.2 4.1a2.2 2.2 0 0 1-4.4 0c0-1 .5-1.6 1.1-2.2 0 1 .5 1.3.8 1.3-.3-1.2.3-2.2.3-3.2z"/><rect x="8.6" y="17.6" width="6.8" height=".9"/>',
+        GHS04: '<rect x="7.4" y="11.2" width="8.6" height="3.8" rx="1.9"/><rect x="15.8" y="12.2" width="1.6" height="1.8"/>',
+        GHS05: '<path d="M7.8 8.4h3l-.6 1.6H8.4zM13.2 8.4h3l-.6 1.6h-1.8z"/><path class="tr" d="M9.3 11v1.6M14.6 11v1.6"/><rect x="7.4" y="14" width="3.6" height="1.3"/><path d="M13 14h3.6v1.3h-1.4l-.5.8h-1z"/><rect x="7" y="16.6" width="10" height=".9"/>',
+        GHS06: '<circle cx="12" cy="10.4" r="2.9"/><rect x="10.4" y="12.4" width="3.2" height="1.7" rx=".4"/><circle class="vz" cx="10.9" cy="10.3" r=".75"/><circle class="vz" cx="13.1" cy="10.3" r=".75"/><path class="tr" d="M8 15.2l8 2.3M16 15.2l-8 2.3"/>',
+        GHS07: '<rect x="11.1" y="7.4" width="1.8" height="6.2" rx=".6"/><circle cx="12" cy="15.7" r="1.05"/>',
+        GHS08: '<circle cx="12" cy="8.4" r="1.4"/><path d="M9.3 17.2V12a2.7 2.7 0 0 1 5.4 0v5.2z"/><path class="vz" d="M12 11.3l.5 1.1 1.2.1-.9.8.3 1.2-1.1-.6-1.1.6.3-1.2-.9-.8 1.2-.1z"/>',
+        GHS09: '<path d="M9.2 8.6l1.6 3.4h-.9v2.8h-1.4V12h-.9zM12.4 14.4c1-1.1 2.8-1.1 3.8 0-1 1.1-2.8 1.1-3.8 0zM16.2 14.4l1.1-.9v1.8z"/><rect x="7.2" y="16.6" width="9.6" height=".9"/>',
+    };
+
+    /** Losango GHS com o símbolo (código + nome no title): sinalização visual da NR-26 na tabela, no painel e no formulário. */
+    const losango = (codigo) => {
+        const nome = `${codigo}, ${nomePictograma(codigo)}`;
+        const simbolo = SIMBOLO_GHS[codigo] || `<text x="12" y="14.5" text-anchor="middle">${esc(codigo.slice(3))}</text>`;
+        return `<span class="ins-ghs" role="img" title="${esc(`${codigo} · ${nomePictograma(codigo)}`)}" aria-label="${esc(nome)}">`
+            + `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="ld" d="M12 2.4 21.6 12 12 21.6 2.4 12z"/>${simbolo}</svg></span>`;
+    };
 
     // ==========================================
     // API
@@ -234,8 +256,8 @@
         return `<span class="ins-validade">${dataBR(i.validade)}</span>`;
     }
 
-    /** Selos de conformidade sob o nome: revisão, FDS e CA. */
-    function selosHTML(i) {
+    /** Selos de conformidade: revisão, FDS, CA, controle e NR-20. Na tabela os pictogramas têm coluna própria. */
+    function selosHTML(i, { comPictogramas = true } = {}) {
         const selos = [];
         if (i.pendente_revisao) selos.push('<span class="badge badge-warning">Revisão pendente</span>');
         if (i.fds_pendente) selos.push('<span class="badge badge-danger">FDS pendente</span>');
@@ -249,10 +271,26 @@
         if (i.nr20 === 'inflamavel' || i.nr20 === 'gas_inflamavel') selos.push(`<span class="badge">NR-20 · ${i.nr20 === 'inflamavel' ? 'inflamável' : 'gás inflamável'}</span>`);
         else if (i.nr20 === 'combustivel') selos.push('<span class="badge">NR-20 · combustível</span>');
         if (i.peroxido_alerta) selos.push('<span class="badge badge-warning">Testar peróxidos</span>');
-        const pictos = (i.ghs_pictogramas || []).map(losango).join('');
+        const pictos = comPictogramas ? pictogramasHTML(i) : '';
         if (!selos.length && !pictos) return '';
-        return `<span class="ins-selos">${pictos ? `<span class="ins-ghs-lista">${pictos}</span>` : ''}${selos.join('')}</span>`;
+        return `<span class="ins-selos">${pictos}${selos.join('')}</span>`;
     }
+
+    const pictogramasHTML = (i) => ((i.ghs_pictogramas || []).length
+        ? `<span class="ins-ghs-lista">${i.ghs_pictogramas.map(losango).join('')}</span>` : '');
+
+    // Filtros rápidos acima da tabela. Os quatro primeiros aparecem sempre; os demais só quando há item.
+    const FILTROS = [
+        { id: '', rotulo: 'Todos', sempre: true },
+        { id: 'baixo', rotulo: 'Abaixo do mínimo', sempre: true, teste: i => i.abaixo_minimo },
+        { id: 'validade', rotulo: 'Vencendo ou vencidos', sempre: true, teste: i => i.vencendo || i.vencido },
+        { id: 'pendente', rotulo: 'Revisão pendente', sempre: true, teste: i => i.pendente_revisao },
+        { id: 'controlados', rotulo: 'Controlados', sempre: true, teste: i => i.controlado || i.pf?.status === 'possivel' },
+        { id: 'peroxido', rotulo: 'Peróxido vencido', teste: i => i.peroxido_alerta },
+        { id: 'fds', rotulo: 'FDS pendente', teste: i => i.fds_pendente },
+        { id: 'ca', rotulo: 'CA vencido ou vencendo', teste: i => !!i.ca_situacao },
+        { id: 'nr20', rotulo: 'NR-20', teste: i => ['inflamavel', 'combustivel', 'gas_inflamavel'].includes(i.nr20) },
+    ];
 
     // ==========================================
     // TELA
@@ -280,7 +318,6 @@
                         <button type="button" class="btn btn-primary" id="btn-novo-insumo" data-acao="novo">${icone('plus')} Novo insumo</button>
                     </div>
                 </header>
-                <div class="figures ins-figures fade-in" id="ins-indicadores" aria-live="polite">${indicadoresHTML(null)}</div>
                 <div class="toolbar list-toolbar ins-toolbar">
                     <p class="result-count" id="ins-contador" aria-live="polite"></p>
                     <div class="toolbar-controls">
@@ -293,54 +330,50 @@
                             <option value="">Todas as categorias</option>
                             ${categorias().map(c => `<option value="${esc(c)}" ${E.categoria === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}
                         </select>
-                        <select class="form-control" id="ins-alerta" name="alerta" aria-label="Alerta">
-                            <option value="">Todos os alertas</option>
-                            <option value="baixo" ${E.alerta === 'baixo' ? 'selected' : ''}>Abaixo do mínimo</option>
-                            <option value="validade" ${E.alerta === 'validade' ? 'selected' : ''}>Vencendo ou vencidos</option>
-                            <option value="pendente" ${E.alerta === 'pendente' ? 'selected' : ''}>Pendentes de revisão</option>
-                            <option value="fds" ${E.alerta === 'fds' ? 'selected' : ''}>FDS pendente</option>
-                            <option value="ca" ${E.alerta === 'ca' ? 'selected' : ''}>CA vencido ou vencendo</option>
-                            <option value="controlados" ${E.alerta === 'controlados' ? 'selected' : ''}>Controlados (PF, Anvisa, Exército)</option>
-                            <option value="nr20" ${E.alerta === 'nr20' ? 'selected' : ''}>Inflamáveis e combustíveis (NR-20)</option>
-                            <option value="peroxido" ${E.alerta === 'peroxido' ? 'selected' : ''}>Teste de peróxido vencido</option>
-                        </select>
                     </div>
                 </div>
                 <div class="table-container fade-in">
+                    <div class="ins-filtros" id="ins-filtros" role="group" aria-label="Filtros rápidos"></div>
                     <table class="data-table ins-table">
                         <thead><tr>
                             <th scope="col">Insumo</th>
-                            <th scope="col" class="col-hide-sm">Categoria</th>
-                            <th scope="col" class="col-hide-md">Localização</th>
+                            <th scope="col">Perigos</th>
                             <th scope="col">Saldo / mínimo</th>
+                            <th scope="col" class="col-hide-md">Localização</th>
                             <th scope="col" class="col-hide-xs">Validade</th>
-                            <th scope="col" class="end">Ações</th>
                         </tr></thead>
                         <tbody id="ins-corpo" aria-busy="true">${linhasEsqueleto()}</tbody>
                     </table>
                 </div>
+                <aside class="ins-painel" id="ins-painel" aria-labelledby="ins-painel-titulo" hidden></aside>
             </div>`;
 
         const raiz = document.getElementById('ins-raiz');
         raiz.addEventListener('click', aoClicar);
         document.getElementById('ins-busca').addEventListener('input', (e) => { E.busca = e.target.value; renderTabela(); });
         document.getElementById('ins-categoria').addEventListener('change', (e) => { E.categoria = e.target.value; renderTabela(); });
-        document.getElementById('ins-alerta').addEventListener('change', (e) => { E.alerta = e.target.value; renderTabela(); });
+        document.getElementById('ins-filtros').addEventListener('click', (e) => {
+            const b = e.target.closest('[data-alerta]');
+            if (!b) return;
+            E.alerta = b.dataset.alerta;
+            renderTabela();
+            document.querySelector(`#ins-filtros [data-alerta="${E.alerta}"]`)?.focus();
+        });
         carregar();
     }
 
-    /** A tabela é redesenhada depois de cada ação: devolve o foco ao mesmo botão da linha nova. */
+    /** A tabela é redesenhada depois de cada ação: devolve o foco ao botão do painel ou à linha do item. */
     function focarAcao(acao, id) {
-        const btn = document.querySelector(`#ins-corpo [data-acao="${acao}"][data-id="${id}"]`);
+        const btn = E.painel && E.painel.id === id && document.querySelector(`#ins-painel [data-acao="${acao}"][data-id="${id}"]`);
         if (btn && !btn.disabled) btn.focus();
-        else document.querySelector(`#ins-corpo tr[data-insumo="${id}"] [data-acao="historico"]`)?.focus();
+        else document.querySelector(`#ins-corpo tr[data-insumo="${id}"]`)?.focus();
     }
 
     /** Limpa os filtros, rola até a linha do insumo e a destaca por alguns segundos. */
     function destacarNaLista(id) {
         if (!document.querySelector(`#ins-corpo tr[data-insumo="${id}"]`)) {
             E.busca = ''; E.categoria = ''; E.alerta = '';
-            ['ins-busca', 'ins-categoria', 'ins-alerta'].forEach(c => { const el = document.getElementById(c); if (el) el.value = ''; });
+            ['ins-busca', 'ins-categoria'].forEach(c => { const el = document.getElementById(c); if (el) el.value = ''; });
             renderTabela();
         }
         const linha = document.querySelector(`#ins-corpo tr[data-insumo="${id}"]`);
@@ -349,11 +382,12 @@
         linha.scrollIntoView({ behavior: suave ? 'smooth' : 'auto', block: 'center' });
         linha.classList.add('is-destaque');
         setTimeout(() => linha.classList.remove('is-destaque'), 2400);
-        linha.querySelector('[data-acao="ENTRADA"]')?.focus({ preventScroll: true });
+        linha.focus({ preventScroll: true });
     }
 
+    const COLUNAS = 5;
     function linhasEsqueleto() {
-        return Array.from({ length: 5 }, () => `<tr class="is-skeleton">${'<td><span class="skeleton"></span></td>'.repeat(6)}</tr>`).join('');
+        return Array.from({ length: 5 }, () => `<tr class="is-skeleton">${'<td><span class="skeleton"></span></td>'.repeat(COLUNAS)}</tr>`).join('');
     }
 
     async function carregar() {
@@ -369,63 +403,58 @@
             E.locais = locais || [];
             document.getElementById('ins-btn-locais')?.classList.toggle('hidden', !podeRevisar());
             document.getElementById('ins-btn-relatorios')?.classList.toggle('hidden', !podeRevisar());
-            const indicadores = document.getElementById('ins-indicadores');
-            if (indicadores) indicadores.innerHTML = indicadoresHTML(E.resumo);
             renderTabela();
+            if (E.painel) {
+                // Depois de uma movimentação ou edição, o painel aberto mostra os números novos.
+                if (E.itens.some(i => i.id === E.painel.id)) abrirPainel(E.painel.id, E.painel.aba, { manterFoco: true });
+                else fecharPainel();
+            }
         } catch (err) {
             const corpo = document.getElementById('ins-corpo');
             if (corpo) {
                 corpo.setAttribute('aria-busy', 'false');
-                corpo.innerHTML = `<tr><td colspan="6">${window.UI.errorState(esc(err.message))}</td></tr>`;
+                corpo.innerHTML = `<tr><td colspan="${COLUNAS}">${window.UI.errorState(esc(err.message))}</td></tr>`;
             }
         }
     }
 
-    function indicadoresHTML(r) {
-        const v = (n) => (r ? num(n) : '—');
-        const criticos = E.itens.filter(i => nivel(i) === 'critico' && (i.estoque_minimo || 0) > 0).length;
-        const tomBaixo = r && r.abaixo_minimo ? (criticos ? ' tone-danger' : ' tone-warning') : '';
-        const tomValidade = r && r.vencidos ? ' tone-danger' : r && r.vencendo_30d ? ' tone-warning' : '';
-        const vencidos = r && r.vencidos ? ` (${r.vencidos} já ${r.vencidos === 1 ? 'vencido' : 'vencidos'})` : '';
-        const tomRevisao = r && r.pendentes_revisao ? ' tone-warning' : '';
-        const fds = r && r.fds_pendentes ? ` (${r.fds_pendentes} sem FDS)` : '';
-        return `
-            <div class="figure"><span class="v">${v(r?.total)}</span><span class="k">Total de itens</span></div>
-            <div class="figure${tomBaixo}"><span class="v">${v(r?.abaixo_minimo)}</span><span class="k">Abaixo do mínimo</span></div>
-            <div class="figure${tomValidade}"><span class="v">${v(r?.vencendo_30d)}</span><span class="k">Vencendo em 30 dias${vencidos}</span></div>
-            <div class="figure${tomRevisao}"><span class="v">${v(r?.pendentes_revisao)}</span><span class="k">Aguardando revisão${fds}</span></div>
-            <div class="figure${r && r.controlados ? ' tone-warning' : ''}"><span class="v">${v(r?.controlados)}</span><span class="k">Controlados ou a confirmar</span></div>
-            <div class="figure"><span class="v">${v(r?.movimentacoes_mes)}</span><span class="k">Movimentações no mês</span></div>`;
+    /** Busca e categoria; o filtro rápido entra à parte para cada botão poder contar os seus itens. */
+    function passaBuscaECategoria(i) {
+        const termo = E.busca.trim().toLowerCase();
+        if (termo && !(i.nome || '').toLowerCase().includes(termo) && !(i.cas || '').includes(termo)) return false;
+        return !E.categoria || i.categoria === E.categoria;
     }
 
     function filtrados() {
-        const termo = E.busca.trim().toLowerCase();
-        return E.itens.filter(i => {
-            if (termo && !(i.nome || '').toLowerCase().includes(termo) && !(i.cas || '').includes(termo)) return false;
-            if (E.categoria && i.categoria !== E.categoria) return false;
-            if (E.alerta === 'baixo' && !i.abaixo_minimo) return false;
-            if (E.alerta === 'validade' && !(i.vencendo || i.vencido)) return false;
-            if (E.alerta === 'pendente' && !i.pendente_revisao) return false;
-            if (E.alerta === 'fds' && !i.fds_pendente) return false;
-            if (E.alerta === 'ca' && !i.ca_situacao) return false;
-            if (E.alerta === 'controlados' && !(i.controlado || i.pf?.status === 'possivel')) return false;
-            if (E.alerta === 'nr20' && !['inflamavel', 'combustivel', 'gas_inflamavel'].includes(i.nr20)) return false;
-            if (E.alerta === 'peroxido' && !i.peroxido_alerta) return false;
-            return true;
-        });
+        const filtro = FILTROS.find(f => f.id === E.alerta);
+        return E.itens.filter(i => passaBuscaECategoria(i) && (!filtro?.teste || filtro.teste(i)));
+    }
+
+    function renderFiltros() {
+        const caixa = document.getElementById('ins-filtros');
+        if (!caixa) return;
+        const base = E.itens.filter(passaBuscaECategoria);
+        caixa.innerHTML = FILTROS.map((f) => {
+            const n = f.teste ? base.filter(f.teste).length : base.length;
+            const ativo = E.alerta === f.id;
+            if (!f.sempre && !n && !ativo) return '';
+            return `<button type="button" class="ins-filtro${ativo ? ' is-ativo' : ''}" data-alerta="${f.id}" aria-pressed="${ativo}">
+                ${esc(f.rotulo)}<span class="ins-filtro-n">${num(n)}</span></button>`;
+        }).join('');
     }
 
     function renderTabela() {
         const corpo = document.getElementById('ins-corpo');
         if (!corpo) return;
         corpo.setAttribute('aria-busy', 'false');
+        renderFiltros();
         const lista = filtrados();
         const contador = document.getElementById('ins-contador');
         const algumFiltro = E.busca.trim() || E.categoria || E.alerta;
 
         if (!E.itens.length) {
             contador.textContent = '';
-            corpo.innerHTML = `<tr><td colspan="6">${window.UI.emptyState({
+            corpo.innerHTML = `<tr><td colspan="${COLUNAS}">${window.UI.emptyState({
                 title: 'Nenhum insumo cadastrado',
                 description: 'Cadastre os reagentes, EPIs e vidrarias do laboratório para acompanhar saldo, validade e reposição.',
                 actionLabel: 'Cadastrar o primeiro insumo',
@@ -435,7 +464,7 @@
         }
         contador.textContent = `${lista.length} ${lista.length === 1 ? 'insumo encontrado' : 'insumos encontrados'}`;
         if (!lista.length) {
-            corpo.innerHTML = `<tr><td colspan="6">${window.UI.emptyState({
+            corpo.innerHTML = `<tr><td colspan="${COLUNAS}">${window.UI.emptyState({
                 title: 'Nenhum insumo com esses filtros',
                 description: algumFiltro ? 'Mude a busca ou os filtros para ver outros itens.' : '',
                 actionLabel: 'Limpar filtros',
@@ -450,42 +479,181 @@
         corpo.innerHTML = lista.map(linhaHTML).join('');
     }
 
+    /** Linha clicável (mouse, Tab + Enter): as ações ficam no painel lateral, que abre sem tirar a lista da tela. */
     function linhaHTML(i) {
-        const semSaldo = (i.quantidade_atual || 0) <= 0;
+        const sub = [i.categoria, i.cas ? `CAS ${i.cas}` : '', i.fabricante].filter(Boolean).join(' · ');
+        const selecionada = E.painel && E.painel.id === i.id;
         return `
-            <tr class="${nivel(i) === 'critico' ? 'is-critico' : ''}" data-insumo="${i.id}">
+            <tr class="clickable${nivel(i) === 'critico' ? ' is-critico' : ''}${selecionada ? ' is-selecionado' : ''}" data-insumo="${i.id}" tabindex="0"
+                aria-label="${esc(`${i.nome}: abrir detalhes`)}">
                 <td>
                     <span class="ins-nome">${esc(i.nome)}</span>
-                    ${i.cas || i.fabricante ? `<span class="ins-sub">${esc([i.cas ? `CAS ${i.cas}` : '', i.fabricante].filter(Boolean).join(' · '))}</span>` : ''}
+                    ${sub ? `<span class="ins-sub">${esc(sub)}</span>` : ''}
                     ${i.localizacao ? `<span class="ins-sub ins-local-curto">${esc(i.localizacao)}</span>` : ''}
                     ${i.vencido || i.vencendo ? `<span class="ins-sub ins-validade-curta ${i.vencido ? 'text-danger' : 'text-warning'}">${i.vencido ? 'Vencido' : 'Vence'} em ${dataBR(i.validade)}</span>` : ''}
-                    ${selosHTML(i)}
+                    ${selosHTML(i, { comPictogramas: false })}
                 </td>
-                <td class="col-hide-sm">${esc(i.categoria)}</td>
-                <td class="col-hide-md">${i.localizacao ? esc(i.localizacao) : '<span class="text-faint">—</span>'}</td>
+                <td>${pictogramasHTML(i) || '<span class="text-faint">—</span>'}</td>
                 <td>${saldoHTML(i)}</td>
+                <td class="col-hide-md">${i.localizacao ? esc(i.localizacao) : '<span class="text-faint">—</span>'}</td>
                 <td class="col-hide-xs">${validadeHTML(i)}</td>
-                <td class="end">
-                    <span class="ins-acoes" role="group" aria-label="Ações para ${esc(i.nome)}">
-                        <span class="ins-acoes-linha">
-                            <button type="button" class="link-btn" data-acao="ENTRADA" data-id="${i.id}">+ Entrada</button>
-                            <button type="button" class="link-btn is-uso" data-acao="SAIDA" data-id="${i.id}" ${semSaldo ? 'disabled title="Sem saldo para registrar uso"' : i.exige_revisao_para_saida ? 'title="Possível produto controlado: a saída fica bloqueada até a revisão"' : ''}>− Uso</button>
-                            <button type="button" class="link-btn is-reportar" data-acao="REPORTE" data-id="${i.id}">${icone('alert-triangle', 13)} Reportar</button>
-                        </span>
-                        <span class="ins-acoes-linha">
-                            ${i.fds ? `<button type="button" class="link-btn muted" data-acao="fds" data-id="${i.id}" title="Ficha com Dados de Segurança">FDS</button>` : ''}
-                            <button type="button" class="link-btn muted" data-acao="lotes" data-id="${i.id}">Lotes</button>
-                            <button type="button" class="link-btn muted" data-acao="historico" data-id="${i.id}">Histórico</button>
-                            <button type="button" class="link-btn muted" data-acao="editar" data-id="${i.id}">${podeRevisar() && i.pendente_revisao ? 'Revisar' : 'Editar'}</button>
-                        </span>
-                    </span>
-                </td>
             </tr>`;
     }
 
+    // ==========================================
+    // PAINEL LATERAL DO INSUMO
+    // Abre ao lado da lista (sem cobrir a tela toda): dá para ir de um item a outro
+    // sem perder busca e filtro. Os formulários continuam abrindo em modal por cima dele.
+    // ==========================================
+    const ABAS = [
+        { id: 'lotes', rotulo: 'Lotes' },
+        { id: 'historico', rotulo: 'Movimentações' },
+        { id: 'seguranca', rotulo: 'Segurança' },
+    ];
+
+    function abrirPainel(id, aba = 'lotes', { manterFoco = false, origem = null } = {}) {
+        const painel = document.getElementById('ins-painel');
+        const i = E.itens.find(x => x.id === id);
+        if (!painel || !i) return;
+        const outroItem = !E.painel || E.painel.id !== id;
+        E.painel = { id, aba, origem: origem || (outroItem ? null : E.painel.origem) };
+
+        const semSaldo = (i.quantidade_atual || 0) <= 0;
+        const min = i.estoque_minimo || 0;
+        const n = nivel(i);
+        const revisao = i.pendente_revisao
+            ? `<span class="badge badge-warning">Pendente</span>${i.faltas_para_revisar?.length ? ` <span class="ins-sub">Falta: ${esc(i.faltas_para_revisar.join(', '))}</span>` : ''}`
+            : esc([i.revisado_por_nome, dataBR(i.revisado_em)].filter(Boolean).join(', ') || 'Revisado');
+        const avisos = [];
+        if (i.exige_revisao_para_saida) avisos.push(['is-bloqueio', 'Possível produto controlado: o uso fica bloqueado até um gestor revisar o cadastro.']);
+        if (i.peroxido_alerta) avisos.push(['is-pendente', 'Há lote com o teste de peróxidos vencido. Teste o frasco antes de usar e registre a data no lote.']);
+
+        painel.innerHTML = `
+            <div class="ins-painel-topo">
+                <div class="ins-painel-titulos">
+                    <p class="ins-painel-eyebrow">${esc([i.categoria, i.cas ? `CAS ${i.cas}` : ''].filter(Boolean).join(' · '))}</p>
+                    <h2 id="ins-painel-titulo" tabindex="-1">${esc(i.nome)}</h2>
+                </div>
+                <button type="button" class="icon-btn" data-painel="fechar" aria-label="Fechar detalhes">${icone('x', 16)}</button>
+            </div>
+            ${selosHTML(i)}
+            ${avisos.map(([cls, txt]) => `<p class="ins-status-revisao ${cls} ins-painel-aviso">${esc(txt)}</p>`).join('')}
+            <dl class="ins-painel-dados">
+                <dt>Saldo</dt><dd><strong class="tabular">${num(i.quantidade_atual)} <span translate="no">${esc(i.unidade)}</span></strong>
+                    <span class="text-muted">${min > 0 ? `· mínimo ${num(min)}` : '· sem mínimo'}</span> <span class="badge ${NIVEL[n].classe}">${NIVEL[n].rotulo}</span></dd>
+                <dt>Validade</dt><dd>${validadeHTML(i)}</dd>
+                <dt>Local</dt><dd>${i.localizacao ? esc(i.localizacao) : '<span class="text-faint">—</span>'}</dd>
+                ${i.fabricante || i.grau ? `<dt>Fabricante</dt><dd>${esc([i.fabricante, i.grau].filter(Boolean).join(' · '))}</dd>` : ''}
+                ${i.categoria === 'Reagentes' || i.fds ? `<dt>FDS</dt><dd>${i.fds
+                    ? `<button type="button" class="link-btn" data-acao="fds" data-id="${i.id}">${icone('file-text', 13)} ${esc(i.fds_revisao ? `Revisão ${i.fds_revisao}` : 'Abrir FDS')}</button>`
+                    : '<span class="badge badge-danger">Pendente</span>'}</dd>` : ''}
+                <dt>Revisão</dt><dd>${revisao}</dd>
+            </dl>
+            <div class="ins-painel-acoes">
+                <button type="button" class="btn btn-primary" data-acao="SAIDA" data-id="${i.id}" ${semSaldo ? 'disabled title="Sem saldo para registrar uso"' : ''}>− Registrar uso</button>
+                <button type="button" class="btn btn-secondary" data-acao="ENTRADA" data-id="${i.id}">+ Entrada</button>
+                <button type="button" class="btn btn-secondary" data-acao="REPORTE" data-id="${i.id}">${icone('alert-triangle', 14)} Reportar</button>
+                <button type="button" class="btn btn-secondary" data-acao="editar" data-id="${i.id}">${podeRevisar() && i.pendente_revisao ? 'Revisar' : 'Editar'}</button>
+            </div>
+            <div class="tabs ins-painel-abas" role="tablist" aria-label="Detalhes do insumo">
+                ${ABAS.map(a => `<button type="button" class="tab-btn${a.id === aba ? ' active' : ''}" role="tab" id="ins-aba-${a.id}"
+                    aria-selected="${a.id === aba}" aria-controls="ins-painel-corpo" tabindex="${a.id === aba ? 0 : -1}" data-aba="${a.id}">${a.rotulo}</button>`).join('')}
+            </div>
+            <div id="ins-painel-corpo" class="ins-painel-corpo" role="tabpanel" aria-labelledby="ins-aba-${aba}" aria-busy="true">${window.UI.loading('Carregando…')}</div>`;
+
+        painel.hidden = false;
+        document.getElementById('ins-raiz')?.classList.add('ins-com-painel');
+        document.querySelectorAll('#ins-corpo tr.is-selecionado').forEach(tr => tr.classList.remove('is-selecionado'));
+        document.querySelector(`#ins-corpo tr[data-insumo="${id}"]`)?.classList.add('is-selecionado');
+        if (!manterFoco) painel.querySelector('#ins-painel-titulo').focus({ preventScroll: true });
+        if (outroItem) painel.scrollTop = 0;
+        carregarAba(i, aba);
+    }
+
+    function fecharPainel() {
+        const painel = document.getElementById('ins-painel');
+        const origem = E.painel?.origem;
+        const id = E.painel?.id;
+        E.painel = null;
+        if (!painel) return;
+        painel.hidden = true;
+        painel.innerHTML = '';
+        document.getElementById('ins-raiz')?.classList.remove('ins-com-painel');
+        document.querySelectorAll('#ins-corpo tr.is-selecionado').forEach(tr => tr.classList.remove('is-selecionado'));
+        (origem?.isConnected ? origem : document.querySelector(`#ins-corpo tr[data-insumo="${id}"]`))?.focus();
+    }
+
+    async function carregarAba(item, aba) {
+        const corpo = document.getElementById('ins-painel-corpo');
+        if (!corpo) return;
+        const aindaAqui = () => E.painel && E.painel.id === item.id && E.painel.aba === aba && corpo.isConnected;
+        try {
+            let html;
+            if (aba === 'lotes') html = await lotesHTML(item);
+            else if (aba === 'historico') html = await historicoHTML(item);
+            else html = segurancaHTML(item);
+            if (!aindaAqui()) return;
+            corpo.innerHTML = html;
+        } catch (err) {
+            if (!aindaAqui()) return;
+            corpo.innerHTML = window.UI.errorState(esc(err.message));
+        }
+        corpo.setAttribute('aria-busy', 'false');
+    }
+
+    /** Cliques próprios do painel: fechar, trocar de aba, rótulo e edição de lote. As ações do item passam por aoClicar. */
+    function aoClicarPainel(e) {
+        if (e.target.closest('[data-painel="fechar"]')) { fecharPainel(); return true; }
+        const aba = e.target.closest('[data-aba]');
+        if (aba && E.painel) {
+            abrirPainel(E.painel.id, aba.dataset.aba, { manterFoco: true });
+            document.getElementById(`ins-aba-${aba.dataset.aba}`)?.focus();
+            return true;
+        }
+        const item = E.painel && E.itens.find(x => x.id === E.painel.id);
+        const rot = e.target.closest('[data-rotulo]');
+        if (rot && item) { imprimirRotulo(item, (E.lotesPainel || []).find(l => l.id === Number(rot.dataset.rotulo))); return true; }
+        const btnLote = e.target.closest('[data-lote]');
+        if (btnLote && item) {
+            const lote = (E.lotesPainel || []).find(l => l.id === Number(btnLote.dataset.lote));
+            if (lote) abrirEditarLote(lote, item, btnLote);
+            return true;
+        }
+        return false;
+    }
+
+    // Esc fecha o painel quando não há modal aberto por cima (o modal tem o seu próprio Esc).
+    document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape' || e.defaultPrevented || !E.painel) return;
+        const modalAberto = Array.from(document.querySelectorAll('.modal-overlay')).some(m => getComputedStyle(m).display !== 'none');
+        if (modalAberto || document.querySelector('.cmdk-overlay')) return;
+        e.preventDefault();
+        fecharPainel();
+    });
+
+    // Setas trocam de aba (padrão de tablist).
+    document.addEventListener('keydown', (e) => {
+        if (!['ArrowLeft', 'ArrowRight'].includes(e.key) || !e.target.closest?.('.ins-painel-abas') || !E.painel) return;
+        const atual = ABAS.findIndex(a => a.id === E.painel.aba);
+        const prox = ABAS[(atual + (e.key === 'ArrowRight' ? 1 : ABAS.length - 1)) % ABAS.length];
+        e.preventDefault();
+        abrirPainel(E.painel.id, prox.id, { manterFoco: true });
+        document.getElementById(`ins-aba-${prox.id}`)?.focus();
+    });
+
     function aoClicar(e) {
+        if (e.target.closest('#ins-painel') && aoClicarPainel(e)) return;
         const alvo = e.target.closest('[data-acao]');
-        if (!alvo || alvo.disabled) return;
+        if (!alvo) {
+            const linha = e.target.closest('#ins-corpo tr[data-insumo]');
+            if (linha) {
+                const id = Number(linha.dataset.insumo);
+                if (E.painel && E.painel.id === id) fecharPainel();
+                else abrirPainel(id, E.painel?.aba || 'lotes', { origem: linha });
+            }
+            return;
+        }
+        if (alvo.disabled) return;
         const item = E.itens.find(i => i.id === Number(alvo.dataset.id));
         switch (alvo.dataset.acao) {
             case 'ENTRADA': case 'SAIDA': if (item) abrirMovimento(alvo.dataset.acao, item, alvo); break;
@@ -860,114 +1028,129 @@
         });
     }
 
-    async function abrirHistorico(item, origem) {
-        const modal = abrirModal({
-            id: 'ins-modal-historico', origem, tamanho: 'modal-md',
-            eyebrow: 'histórico de movimentações', titulo: item.nome,
-            corpo: `<div id="ins-historico-corpo" class="ins-historico" aria-busy="true">${window.UI.loading('Carregando histórico…')}</div>`,
-        });
-        const corpo = modal.querySelector('#ins-historico-corpo');
-        try {
-            const [movs, avisos] = await Promise.all([
-                req(`/insumos/movimentacoes?insumo_id=${item.id}&limite=300`),
-                req(`/insumos/${item.id}/avisos`).catch(() => []),
-            ]);
-            corpo.setAttribute('aria-busy', 'false');
-            if (!movs.length && !avisos.length) { corpo.innerHTML = window.UI.emptyState({ title: 'Nenhuma movimentação registrada' }); return; }
-            const rotulo = { ENTRADA: 'Entrada', SAIDA: 'Uso', DESCARTE: 'Descarte', REPORTE: 'Reporte' };
-            const classe = { ENTRADA: 'is-entrada', SAIDA: 'is-saida', DESCARTE: 'is-saida', REPORTE: 'is-reporte' };
-            const blocoAvisos = avisos.length ? `
-                <details class="ins-mais ins-avisos-hist" ${avisos.length <= 3 ? 'open' : ''}>
-                    <summary>Avisos ignorados com justificativa (${avisos.length})</summary>
-                    <ul class="ins-avisos">${avisos.map(a => `<li>${icone('alert-triangle', 14)}<span>${esc(a.mensagem)}
-                        <small>“${esc(a.justificativa)}” · ${esc([a.usuario_nome, dataHora(a.criado_em)].filter(Boolean).join(' · '))}</small></span></li>`).join('')}</ul>
-                </details>` : '';
-            corpo.innerHTML = blocoAvisos + `<ol class="timeline">${movs.map(m => {
-                const qtd = m.tipo === 'ENTRADA' ? `+${num(m.quantidade)} ${m.unidade}`
-                    : (m.tipo === 'SAIDA' || m.tipo === 'DESCARTE') ? `−${num(m.quantidade)} ${m.unidade}`
-                    : (m.quantidade ? `divergência de ${num(m.quantidade)} ${m.unidade}` : '');
-                return `
-                    <li class="tl-item ${classe[m.tipo] || ''}">
-                        <span class="tl-title">${rotulo[m.tipo] || esc(m.tipo)} ${qtd ? `<span class="ins-mov-qtd ${classe[m.tipo]}">${esc(qtd)}</span>` : ''}
-                            ${m.lote ? `<span class="text-muted text-small">lote ${esc(m.lote)}</span>` : ''}
-                            ${m.saldo_apos !== null ? `<span class="text-muted text-small">saldo ${num(m.saldo_apos)} ${esc(m.unidade)}</span>` : ''}</span>
-                        <p>${esc([m.usuario_nome, dataHora(m.criado_em)].filter(Boolean).join(' · '))}</p>
-                        ${m.destino_residuo ? `<p>Destino do resíduo: ${esc(m.destino_residuo)}</p>` : ''}
-                        ${m.observacao ? `<p class="tl-quote">${esc(m.observacao)}</p>` : ''}
-                    </li>`;
-            }).join('')}</ol>`;
-        } catch (err) {
-            corpo.setAttribute('aria-busy', 'false');
-            corpo.innerHTML = window.UI.errorState(esc(err.message));
-        }
+    /** Lotes e histórico agora são abas do painel lateral; estes atalhos abrem o painel na aba certa. */
+    function abrirHistorico(item, origem) { abrirPainel(item.id, 'historico', { origem }); }
+    function abrirLotes(item, origem) { abrirPainel(item.id, 'lotes', { origem }); }
+
+    async function historicoHTML(item) {
+        const [movs, avisos] = await Promise.all([
+            req(`/insumos/movimentacoes?insumo_id=${item.id}&limite=300`),
+            req(`/insumos/${item.id}/avisos`).catch(() => []),
+        ]);
+        if (!movs.length && !avisos.length) return window.UI.emptyState({ title: 'Nenhuma movimentação registrada' });
+        const rotulo = { ENTRADA: 'Entrada', SAIDA: 'Uso', DESCARTE: 'Descarte', REPORTE: 'Reporte' };
+        const classe = { ENTRADA: 'is-entrada', SAIDA: 'is-saida', DESCARTE: 'is-saida', REPORTE: 'is-reporte' };
+        const blocoAvisos = avisos.length ? `
+            <details class="ins-mais ins-avisos-hist" ${avisos.length <= 3 ? 'open' : ''}>
+                <summary>Avisos ignorados com justificativa (${avisos.length})</summary>
+                <ul class="ins-avisos">${avisos.map(a => `<li>${icone('alert-triangle', 14)}<span>${esc(a.mensagem)}
+                    <small>“${esc(a.justificativa)}” · ${esc([a.usuario_nome, dataHora(a.criado_em)].filter(Boolean).join(' · '))}</small></span></li>`).join('')}</ul>
+            </details>` : '';
+        return blocoAvisos + `<ol class="timeline ins-historico">${movs.map(m => {
+            const qtd = m.tipo === 'ENTRADA' ? `+${num(m.quantidade)} ${m.unidade}`
+                : (m.tipo === 'SAIDA' || m.tipo === 'DESCARTE') ? `−${num(m.quantidade)} ${m.unidade}`
+                : (m.quantidade ? `divergência de ${num(m.quantidade)} ${m.unidade}` : '');
+            return `
+                <li class="tl-item ${classe[m.tipo] || ''}">
+                    <span class="tl-title">${rotulo[m.tipo] || esc(m.tipo)} ${qtd ? `<span class="ins-mov-qtd ${classe[m.tipo]}">${esc(qtd)}</span>` : ''}
+                        ${m.lote ? `<span class="text-muted text-small">lote ${esc(m.lote)}</span>` : ''}
+                        ${m.saldo_apos !== null ? `<span class="text-muted text-small">saldo ${num(m.saldo_apos)} ${esc(m.unidade)}</span>` : ''}</span>
+                    <p>${esc([m.usuario_nome, dataHora(m.criado_em)].filter(Boolean).join(' · '))}</p>
+                    ${m.destino_residuo ? `<p>Destino do resíduo: ${esc(m.destino_residuo)}</p>` : ''}
+                    ${m.observacao ? `<p class="tl-quote">${esc(m.observacao)}</p>` : ''}
+                </li>`;
+        }).join('')}</ol>`;
     }
 
     // ==========================================
-    // LOTES
+    // LOTES (aba do painel)
     // ==========================================
-    async function abrirLotes(item, origem) {
-        const modal = abrirModal({
-            id: 'ins-modal-lotes', origem, tamanho: 'modal-lg',
-            eyebrow: 'lotes em estoque', titulo: item.nome,
-            corpo: `<div id="ins-lotes-corpo" aria-busy="true">${window.UI.loading('Carregando lotes…')}</div>`,
-        });
-        const corpo = modal.querySelector('#ins-lotes-corpo');
-        try {
-            const lotes = await req(`/insumos/${item.id}/lotes`);
-            corpo.setAttribute('aria-busy', 'false');
-            if (!lotes.length) {
-                corpo.innerHTML = window.UI.emptyState({ title: 'Nenhum lote registrado', description: 'Cada entrada no estoque cria um lote, com número, validade e local.' });
-                return;
-            }
-            const comSaldo = lotes.filter(l => l.quantidade > 0);
-            const esgotados = lotes.filter(l => l.quantidade <= 0);
-            const validadeLote = (l) => {
-                if (!l.validade_efetiva) return '<span class="text-faint">—</span>';
-                const cls = l.situacao_validade === 'vencido' ? 'is-vencido' : l.situacao_validade === 'vencendo' ? 'is-vencendo' : '';
-                const aberto = l.validade && l.validade_efetiva !== l.validade ? '<small>após aberto</small>' : '';
-                return `<span class="ins-validade ${cls}">${dataBR(l.validade_efetiva)}${aberto}</span>`;
-            };
-            const linha = (l) => `
-                <tr>
-                    <td><span class="ins-nome">${l.lote ? esc(l.lote) : '<span class="text-faint">sem número</span>'}</span>
-                        ${l.certificados.length ? `<span class="ins-sub">${l.certificados.length === 1 ? 'Certificado anexado' : `${l.certificados.length} certificados`}</span>` : ''}
-                        ${l.peroxido_vencido ? '<span class="ins-sub text-warning">Testar peróxidos antes de usar</span>' : ''}</td>
-                    <td>${l.local_nome ? esc(l.local_nome) : '<span class="text-faint">—</span>'}</td>
-                    <td class="num tabular">${num(l.quantidade)} <span translate="no">${esc(item.unidade)}</span></td>
-                    <td>${validadeLote(l)}</td>
-                    <td class="col-hide-sm tabular">${l.data_abertura ? dataBR(l.data_abertura) : '<span class="text-faint">fechado</span>'}</td>
-                    <td class="col-hide-sm tabular">${l.data_recebimento ? dataBR(l.data_recebimento) : '—'}</td>
-                    <td class="end"><span class="ins-acoes-linha ins-acoes-local">
-                        ${item.categoria === 'Reagentes' && l.quantidade > 0 ? `<button type="button" class="link-btn" data-rotulo="${l.id}">Rótulo</button>` : ''}
-                        <button type="button" class="link-btn" data-lote="${l.id}">Editar</button></span></td>
-                </tr>`;
-            const tabela = (lista) => `
-                <div class="table-container">
-                    <table class="data-table ins-lotes-tabela">
-                        <thead><tr>
-                            <th scope="col">Lote</th><th scope="col">Local</th><th scope="col" class="num">Quantidade</th>
-                            <th scope="col">Validade</th><th scope="col" class="col-hide-sm">Aberto em</th>
-                            <th scope="col" class="col-hide-sm">Recebido em</th><th scope="col" class="end"><span class="sr-only">Ações</span></th>
-                        </tr></thead>
-                        <tbody>${lista.map(linha).join('')}</tbody>
-                    </table>
-                </div>`;
-            corpo.innerHTML = `
-                ${comSaldo.length ? `<p class="help mb-sm">Na ordem em que devem sair: o que vence primeiro fica no topo.</p>${tabela(comSaldo)}`
-                    : '<p class="dialog-text">Nenhum lote com saldo.</p>'}
-                ${esgotados.length ? `<details class="ins-mais mt-md"><summary>Lotes esgotados (${esgotados.length})</summary>${tabela(esgotados)}</details>` : ''}`;
-            corpo.addEventListener('click', (ev) => {
-                const rot = ev.target.closest('[data-rotulo]');
-                if (rot) { imprimirRotulo(item, lotes.find(l => l.id === Number(rot.dataset.rotulo))); return; }
-                const btn = ev.target.closest('[data-lote]');
-                if (!btn) return;
-                const lote = lotes.find(l => l.id === Number(btn.dataset.lote));
-                if (lote) { modal.fechar(); abrirEditarLote(lote, item, origem); }
-            });
-        } catch (err) {
-            corpo.setAttribute('aria-busy', 'false');
-            corpo.innerHTML = window.UI.errorState(esc(err.message));
+    async function lotesHTML(item) {
+        const lotes = await req(`/insumos/${item.id}/lotes`);
+        E.lotesPainel = lotes; // o clique em Rótulo/Editar procura o lote aqui
+        if (!lotes.length) {
+            return window.UI.emptyState({ title: 'Nenhum lote registrado', description: 'Cada entrada no estoque cria um lote, com número, validade e local.' });
         }
+        const comSaldo = lotes.filter(l => l.quantidade > 0);
+        const esgotados = lotes.filter(l => l.quantidade <= 0);
+        const validadeLote = (l) => {
+            if (!l.validade_efetiva) return '<span class="text-faint">—</span>';
+            const cls = l.situacao_validade === 'vencido' ? 'is-vencido' : l.situacao_validade === 'vencendo' ? 'is-vencendo' : '';
+            const aberto = l.validade && l.validade_efetiva !== l.validade ? '<small>após aberto</small>' : '';
+            return `<span class="ins-validade ${cls}">${dataBR(l.validade_efetiva)}${aberto}</span>`;
+        };
+        const linha = (l) => `
+            <tr>
+                <td><span class="ins-nome">${l.lote ? esc(l.lote) : '<span class="text-faint">sem número</span>'}</span>
+                    ${l.local_nome ? `<span class="ins-sub ins-lote-local">${esc(l.local_nome)}</span>` : ''}
+                    ${l.certificados.length ? `<span class="ins-sub">${l.certificados.length === 1 ? 'Certificado anexado' : `${l.certificados.length} certificados`}</span>` : ''}
+                    ${l.peroxido_vencido ? '<span class="ins-sub text-warning">Testar peróxidos antes de usar</span>' : ''}</td>
+                <td class="ins-col-local">${l.local_nome ? esc(l.local_nome) : '<span class="text-faint">—</span>'}</td>
+                <td class="num tabular">${num(l.quantidade)} <span translate="no">${esc(item.unidade)}</span></td>
+                <td>${validadeLote(l)}</td>
+                <td class="col-hide-sm tabular">${l.data_abertura ? dataBR(l.data_abertura) : '<span class="text-faint">fechado</span>'}</td>
+                <td class="col-hide-sm tabular">${l.data_recebimento ? dataBR(l.data_recebimento) : '—'}</td>
+                <td class="end"><span class="ins-acoes-linha ins-acoes-local">
+                    ${item.categoria === 'Reagentes' && l.quantidade > 0 ? `<button type="button" class="link-btn" data-rotulo="${l.id}">Rótulo</button>` : ''}
+                    <button type="button" class="link-btn" data-lote="${l.id}">Editar</button></span></td>
+            </tr>`;
+        const tabela = (lista) => `
+            <div class="table-container">
+                <table class="data-table ins-lotes-tabela">
+                    <thead><tr>
+                        <th scope="col">Lote</th><th scope="col" class="ins-col-local">Local</th><th scope="col" class="num">Quantidade</th>
+                        <th scope="col">Validade</th><th scope="col" class="col-hide-sm">Aberto em</th>
+                        <th scope="col" class="col-hide-sm">Recebido em</th><th scope="col" class="end"><span class="sr-only">Ações</span></th>
+                    </tr></thead>
+                    <tbody>${lista.map(linha).join('')}</tbody>
+                </table>
+            </div>`;
+        return `
+            ${comSaldo.length ? `<p class="help mb-sm">Na ordem em que devem sair: o que vence primeiro fica no topo.</p>${tabela(comSaldo)}`
+                : '<p class="dialog-text">Nenhum lote com saldo.</p>'}
+            ${esgotados.length ? `<details class="ins-mais mt-md"><summary>Lotes esgotados (${esgotados.length})</summary>${tabela(esgotados)}</details>` : ''}`;
+    }
+
+    // ==========================================
+    // SEGURANÇA (aba do painel): o que a revisão técnica registrou, só leitura.
+    // Quem edita é o gestor, pelo botão Revisar/Editar.
+    // ==========================================
+    const SIM_NAO = (v) => (v === true ? 'Sim' : v === false ? 'Não' : '<span class="ins-tri-estado is-pendente">Não verificado</span>');
+    const NR20 = { inflamavel: 'Inflamável', combustivel: 'Combustível', gas_inflamavel: 'Gás inflamável' };
+
+    function segurancaHTML(i) {
+        const linhas = [];
+        const add = (rotulo, valor) => { if (valor !== null && valor !== undefined && valor !== '') linhas.push(`<dt>${rotulo}</dt><dd>${valor}</dd>`); };
+        if (i.categoria === 'Reagentes') {
+            add('Perigoso (GHS)', SIM_NAO(i.ghs_perigoso));
+            add('Palavra de advertência', i.ghs_palavra ? `<strong>${esc(i.ghs_palavra)}</strong>` : null);
+            add('Pictogramas', (i.ghs_pictogramas || []).length
+                ? `<span class="ins-painel-pictos">${i.ghs_pictogramas.map(c => `<span>${losango(c)} ${esc(nomePictograma(c))}</span>`).join('')}</span>` : null);
+            add('Frases H', (i.ghs_frases_h || []).length
+                ? `<ul class="ins-frases">${i.ghs_frases_h.map(c => `<li><span class="ins-frase-cod">${esc(c)}</span><span>${esc(fraseH(c)?.texto || '')}</span></li>`).join('')}</ul>` : null);
+            add('Frases P', i.ghs_frases_p ? esc(i.ghs_frases_p) : null);
+            add('NR-20', NR20[i.nr20] ? esc(`${NR20[i.nr20]}${i.ponto_fulgor_c !== null && i.ponto_fulgor_c !== undefined ? ` · ponto de fulgor ${num(i.ponto_fulgor_c)} °C` : ''}`) : null);
+            add('Armazenagem', esc([i.temperatura_armazenagem, i.proteger_luz ? 'proteger da luz' : '', i.proteger_umidade ? 'proteger da umidade' : '',
+                i.atmosfera_inerte ? 'atmosfera inerte' : ''].filter(Boolean).join(' · ')) || null);
+            add('Compatibilidade', (i.grupos_efetivos || []).length ? esc(i.grupos_efetivos.join(', ')) : null);
+            add('Forma peróxidos', i.formador_peroxido ? `Sim · testar a cada ${num(i.intervalo_teste_peroxido_dias || 90)} dias depois de aberto` : null);
+            add('FDS', i.fds ? esc([i.fds_revisao ? `revisão ${i.fds_revisao}` : '', i.fds_data ? dataBR(i.fds_data) : ''].filter(Boolean).join(' · ') || 'anexada')
+                : '<span class="badge badge-danger">Pendente</span>');
+        }
+        if (i.categoria === 'EPIs') {
+            add('CA', i.epi_ca ? esc(`${i.epi_ca}${i.epi_ca_validade ? ` · válido até ${dataBR(i.epi_ca_validade)}` : ''}`) : '<span class="ins-tri-estado is-pendente">Não informado</span>');
+            add('Proteção', i.epi_tipo_protecao ? esc(i.epi_tipo_protecao) : null);
+            add('Tamanho', i.epi_tamanho ? esc(i.epi_tamanho) : null);
+        }
+        const pf = i.pf || {};
+        add('Polícia Federal', pf.status === 'controlado' ? `Controlado · Lista ${esc(pf.lista)}`
+            : pf.status === 'possivel' ? `<span class="text-warning">A confirmar · Lista ${esc(pf.lista)}</span>` : null);
+        add('Anvisa', i.anvisa_controlado ? `Controlado${i.anvisa_lista ? ` · ${esc(i.anvisa_lista)}` : ''}` : null);
+        add('Exército', i.exercito_controlado ? 'Controlado' : null);
+        if (!linhas.length) {
+            return window.UI.emptyState({ title: 'Sem dados de segurança', description: 'Um gestor completa esta parte ao revisar o cadastro.' });
+        }
+        return `<dl class="ins-painel-dados ins-painel-seg">${linhas.join('')}</dl>`;
     }
 
     function abrirEditarLote(lote, item, origem) {
@@ -2185,7 +2368,7 @@
 
     window.insumosLimparFiltros = () => {
         E.busca = ''; E.categoria = ''; E.alerta = '';
-        ['ins-busca', 'ins-categoria', 'ins-alerta'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+        ['ins-busca', 'ins-categoria'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
         renderTabela();
         document.getElementById('ins-busca')?.focus();
     };

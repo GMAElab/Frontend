@@ -3,10 +3,6 @@
    Só tokens de tokens.css; nenhuma cor literal.
    ========================================== */
 
-/* Indicadores */
-.ins-figures { margin-bottom: var(--space-4); }
-.ins-figures .figure .k { text-transform: none; }
-
 /* Barra de filtros */
 .ins-toolbar { margin-bottom: var(--space-3); }
 .ins-toolbar .toolbar-controls > .form-control { flex: 0 1 180px; }
@@ -155,18 +151,15 @@
 .ins-selos { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 6px; margin-top: 6px; }
 .ins-ghs-lista { display: inline-flex; gap: 3px; margin-right: 2px; }
 
-/* Losango GHS: borda vermelha como no rótulo, código no centro */
-.ins-ghs {
-    display: inline-flex; align-items: center; justify-content: center;
-    width: 15px; height: 15px; margin: 2px;
-    border: 1.5px solid var(--danger-solid); border-radius: 2px;
-    background: var(--bg-surface);
-    transform: rotate(45deg);
-    flex-shrink: 0;
-}
-.ins-ghs span { transform: rotate(-45deg); font-size: 8px; font-weight: 600; line-height: 1; color: var(--text-primary); font-variant-numeric: tabular-nums; }
+/* Losango GHS desenhado (SVG): borda vermelha como no rótulo, símbolo na cor do texto */
+.ins-ghs { display: inline-flex; width: 24px; height: 24px; flex-shrink: 0; color: var(--text-primary); }
+.ins-ghs svg { width: 100%; height: 100%; fill: currentColor; }
+.ins-ghs .ld { fill: var(--bg-surface); stroke: var(--danger-solid); stroke-width: 1.6; stroke-linejoin: round; }
+.ins-ghs .vz { fill: var(--bg-surface); }
+.ins-ghs .tr { fill: none; stroke: currentColor; stroke-width: 1.1; stroke-linecap: round; }
+.ins-ghs text { font: 600 6px var(--font-sans); fill: currentColor; }
 .ins-pictos .check-chip { height: 32px; }
-.ins-pictos .check-chip .ins-ghs { margin: 0 3px; }
+.ins-pictos .check-chip .ins-ghs { width: 20px; height: 20px; margin: 0 2px; }
 
 /* Formulário em seções */
 .ins-form .ins-secao { margin: 0 0 var(--space-4); padding: var(--space-4) 0 0; border: 0; border-top: 1px solid var(--border-soft); min-width: 0; }
@@ -276,3 +269,81 @@
 /* Categoria nunca quebra no meio da palavra */
 .ins-table td.col-hide-sm { overflow-wrap: normal; white-space: nowrap; }
 .ins-lotes-tabela td.tabular, .ins-lotes-tabela td.num, .ins-lotes-tabela .ins-validade { overflow-wrap: normal; white-space: nowrap; }
+
+/* ==========================================
+   Lista com painel lateral
+   ========================================== */
+
+/* Filtros rápidos: cada um mostra quantos itens tem (a busca e a categoria já valem na contagem) */
+.ins-filtros { display: flex; flex-wrap: wrap; gap: 2px; padding: var(--space-2); border-bottom: 1px solid var(--border-subtle); background: var(--bg-surface); }
+.ins-filtro { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px; border: 0; border-radius: var(--radius-sm);
+    background: transparent; color: var(--text-secondary); font: 500 12.5px var(--font-sans); cursor: pointer; white-space: nowrap; }
+.ins-filtro:hover { background: var(--bg-subtle); color: var(--text-primary); }
+.ins-filtro.is-ativo { background: var(--bg-subtle); color: var(--text-primary); }
+.ins-filtro:focus-visible { outline: 2px solid var(--brand-primary); outline-offset: 1px; }
+.ins-filtro-n { font-size: 12px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.ins-filtro.is-ativo .ins-filtro-n { color: var(--text-secondary); }
+
+/* Coluna de perigos e linha aberta no painel */
+.ins-table .ins-ghs-lista { display: inline-flex; flex-wrap: wrap; gap: 1px; max-width: 104px; }
+.ins-table tr.is-selecionado td { background: var(--brand-soft); }
+.ins-table tr.is-selecionado td:first-child { box-shadow: inset 2px 0 0 var(--brand-primary); }
+
+/* Painel: fixo à direita, a lista continua visível e clicável ao lado */
+.ins-painel {
+    position: fixed; top: 0; right: 0; bottom: 0; z-index: calc(var(--z-sidebar) - 5);
+    width: min(520px, 100vw); overflow-y: auto; overscroll-behavior: contain;
+    padding: var(--space-5) var(--space-5) var(--space-8);
+    background: var(--bg-surface); border-left: 1px solid var(--border-subtle); box-shadow: var(--shadow-pop);
+    animation: ins-painel-entra .18s ease-out;
+}
+@keyframes ins-painel-entra { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+.ins-painel-topo { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); }
+.ins-painel-eyebrow { margin: 0; font-size: 12.5px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.ins-painel h2 { margin: 2px 0 0; font-size: 19px; font-weight: 600; line-height: 1.3; color: var(--text-primary); overflow-wrap: anywhere; }
+.ins-painel h2:focus { outline: none; }
+.ins-painel h2:focus-visible { outline: 2px solid var(--brand-primary); outline-offset: 2px; border-radius: 4px; }
+.ins-painel > .ins-selos { margin-top: var(--space-3); }
+.ins-painel-aviso { margin: var(--space-3) 0 0; }
+.ins-painel-dados { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--space-2) var(--space-4); margin: var(--space-4) 0 0; font-size: 13px; }
+.ins-painel-dados dt { color: var(--text-muted); font-weight: 500; }
+.ins-painel-dados dd { margin: 0; color: var(--text-primary); min-width: 0; overflow-wrap: anywhere; }
+.ins-painel-dados dd .link-btn { height: auto; padding: 0; color: var(--brand-primary); }
+.ins-painel-dados .ins-validade small { display: inline; margin-left: 6px; }
+.ins-painel-acoes { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-4); padding-bottom: var(--space-4); border-bottom: 1px solid var(--border-soft); }
+.ins-painel-abas { margin: var(--space-2) 0 var(--space-4); gap: var(--space-5); }
+.ins-painel-abas .tab-btn { height: 40px; }
+.ins-painel-corpo .table-container { box-shadow: none; }
+.ins-painel .ins-lotes-tabela .col-hide-sm { display: none; } /* no painel estreito: aberto/recebido ficam no Editar */
+.ins-painel .ins-historico { max-height: none; overflow: visible; }
+.ins-painel-seg { margin-top: 0; }
+.ins-painel-pictos { display: flex; flex-wrap: wrap; gap: 4px var(--space-3); }
+.ins-painel-pictos > span { display: inline-flex; align-items: center; gap: 4px; }
+.ins-painel-seg .ins-frases li { padding: 2px 0; }
+
+@media (max-width: 640px) {
+    .ins-painel { padding: var(--space-4) var(--space-4) var(--space-8); }
+    .ins-painel-acoes .btn { flex: 1 1 calc(50% - var(--space-2)); }
+}
+@media (prefers-reduced-motion: reduce) { .ins-painel { animation: none; } }
+
+/* Tela larga: a lista abre espaço para o painel em vez de ficar por baixo dele */
+@media (min-width: 1680px) {
+    #ins-raiz.ins-com-painel { padding-right: calc(min(520px, 100vw) - var(--space-4)); }
+}
+/* Celular e tablet: o painel fica acima da barra mínima (a gaveta do menu continua por cima de tudo) */
+@media (max-width: 1023px) {
+    .ins-painel { z-index: calc(var(--z-topbar) + 1); }
+}
+
+/* Lotes no painel estreito: o local desce para baixo do número do lote */
+.ins-lote-local { display: none !important; }
+.ins-painel .ins-col-local { display: none; }
+.ins-painel .ins-lote-local { display: block !important; }
+.ins-painel .ins-lotes-tabela .ins-nome { white-space: nowrap; }
+.ins-painel .ins-lotes-tabela td, .ins-painel .ins-lotes-tabela th { padding-left: 10px; padding-right: 10px; }
+/* Celular: filtros rápidos numa faixa que rola de lado, em vez de ocupar três linhas */
+@media (max-width: 640px) {
+    .ins-filtros { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+    .ins-filtros::-webkit-scrollbar { display: none; }
+}
