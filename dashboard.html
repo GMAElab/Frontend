@@ -13,7 +13,7 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap">
     <link rel="stylesheet" href="tokens.css?v=8">
     <link rel="stylesheet" href="css/global.css?v=26">
-    <link rel="stylesheet" href="css/layout.css?v=27">
+    <link rel="stylesheet" href="css/layout.css?v=28">
     <link rel="stylesheet" href="css/components.css?v=28">
     <link rel="stylesheet" href="css/calendario.css?v=9">
     <link rel="stylesheet" href="css/pta.css?v=5">
@@ -38,13 +38,6 @@
             </span>
             <button type="button" class="icon-btn sidebar-close" data-fechar-gaveta aria-label="Fechar menu"><svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="5" y1="5" x2="19" y2="19"/><line x1="19" y1="5" x2="5" y2="19"/></svg></button>
         </div>
-
-        <!-- Criar: abre a paleta filtrada nas ações de criação (tecla C) -->
-        <button type="button" class="btn btn-primary sidebar-create guest-hide" id="btn-criar" aria-keyshortcuts="C">
-            <svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-            <span>Criar</span>
-            <span class="keys" aria-hidden="true">C</span>
-        </button>
 
         <!-- Grupos sempre visíveis, organizados pelo trabalho do laboratório -->
         <nav class="sidebar-nav" aria-label="Seções">
@@ -105,21 +98,13 @@
     <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
 
     <div class="main-wrapper">
-        <!-- Barra superior: onde estou (preenchida pelo ui.js/shell.js) + busca + conexão -->
+        <!-- Barra superior: onde estou (preenchida pelo ui.js/shell.js) -->
         <header class="app-topbar">
             <nav class="crumbs" aria-label="Você está em">
                 <span class="crumb-group" id="current-page-group"></span>
                 <span class="crumb-sep" aria-hidden="true">/</span>
                 <span id="current-page-title" aria-current="page">Início</span>
             </nav>
-            <div class="topbar-tools">
-                <span class="sys-status" id="sys-status" role="status"><span class="dot" aria-hidden="true"></span><span class="label">online</span></span>
-                <button type="button" class="top-search" id="btn-palette" aria-label="Buscar seção ou ação (Ctrl+K)" aria-keyshortcuts="Control+K Meta+K">
-                    <svg aria-hidden="true" focusable="false" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-                    <span class="top-search-label">Buscar seções e ações…</span>
-                    <span class="keys"><kbd data-mod>Ctrl</kbd><kbd>K</kbd></span>
-                </button>
-            </div>
         </header>
         <main id="dynamic-content" class="content-area" tabindex="-1"></main>
     </div>
@@ -323,7 +308,7 @@
     <script src="js/api.js?v=6"></script>
     <script src="js/ui.js?v=3404"></script>
     <script src="js/salvaguardas.js?v=3"></script>
-    <script src="js/shell.js?v=12"></script>
+    <script src="js/shell.js?v=13"></script>
     <script src="js/auth.js?v=2004"></script>
     <script src="js/listagem.js?v=3"></script>
     <script src="js/vinculos.js?v=2"></script>

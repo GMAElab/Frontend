@@ -357,18 +357,6 @@
     });
 
     // ==========================================
-    // CONEXÃO
-    // ==========================================
-    function atualizarConexao() {
-        const el = document.getElementById('sys-status');
-        if (!el) return;
-        const online = navigator.onLine;
-        el.classList.toggle('is-offline', !online);
-        el.querySelector('.label').textContent = online ? 'online' : 'sem conexão';
-        el.title = online ? 'Conectado' : 'Sem conexão: alterações não serão salvas até a rede voltar.';
-    }
-
-    // ==========================================
     // INICIALIZAÇÃO
     // ==========================================
     document.addEventListener('DOMContentLoaded', () => {
@@ -377,8 +365,6 @@
 
         document.getElementById('btn-theme')?.addEventListener('click', alternarTema);
         document.getElementById('btn-densidade')?.addEventListener('click', alternarDensidade);
-        document.getElementById('btn-palette')?.addEventListener('click', () => abrirPaleta());
-        document.getElementById('btn-criar')?.addEventListener('click', abrirCriar);
         iniciarGaveta();
         document.addEventListener('viewChanged', (e) => sincronizarNavegacao(e.detail.view));
         // ui.js já abriu a primeira tela antes deste script registrar o ouvinte
@@ -394,10 +380,8 @@
             avatar.textContent = partes.length ? (partes[0][0] + (partes.length > 1 ? partes[partes.length - 1][0] : '')) : '·';
         }
 
-        atualizarConexao();
-        window.addEventListener('online', atualizarConexao);
+        // Conexão: avisa só quando cai (sem indicador fixo na tela)
         window.addEventListener('offline', () => {
-            atualizarConexao();
             window.UI?.showToast('Sem conexão. O que você salvar agora não chega ao servidor.', 'warning');
         });
     });
