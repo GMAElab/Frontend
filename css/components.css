@@ -739,18 +739,15 @@ input[type="file"]::file-selector-button {
     white-space: normal;
 }
 
+/* Códigos, tags e recursos: texto puro, sem caixa.
+   Itens vizinhos ganham um separador "·" discreto. */
 .code-pill {
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    height: 22px;
-    padding: 0 7px;
-    font-size: 11.5px;
-    font-weight: 600;
+    font-size: 12.5px;
+    font-weight: 500;
     color: var(--text-primary);
-    background: var(--bg-subtle);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-sm);
     white-space: nowrap;
     font-variant-numeric: tabular-nums;
 }
@@ -759,26 +756,27 @@ input[type="file"]::file-selector-button {
     display: inline-flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 4px;
+    gap: 4px 8px;
 }
 
 .resource-chip {
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    height: 22px;
-    padding: 0 7px;
-    border-radius: var(--radius-sm);
-    font-size: 11.5px;
-    font-weight: 500;
+    font-size: 12.5px;
+    font-weight: 400;
     color: var(--text-secondary);
-    background: var(--bg-subtle);
-    border: 1px solid var(--border-subtle);
     white-space: nowrap;
 }
-.resource-chip.is-empty {
+.resource-chip .icon,
+.code-pill .icon { color: var(--text-muted); }
+.resource-chip.is-empty { color: var(--text-muted); }
+
+.code-pill + .code-pill::before,
+.resource-chip + .resource-chip::before {
+    content: "·";
+    margin-right: 4px;
     color: var(--text-muted);
-    background: transparent;
 }
 
 /* Avatares e nomes */
@@ -1174,26 +1172,25 @@ input[type="file"]::file-selector-button {
 }
 
 /* ==========================================
-   BADGES / STATUS (pill) e chips
+   STATUS: ponto colorido + texto neutro, sem caixa.
+   A cor fica só no ponto (--tone); o texto diz o estado,
+   então a cor nunca é a única pista.
    ========================================== */
 .badge,
 .status-badge {
-    --tone: var(--text-secondary);
-    --tint: var(--bg-surface);
-    --bdr: var(--border-strong);
+    --tone: var(--border-control);
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    height: 20px;
-    padding: 0 7px;
-    border-radius: var(--radius-sm);
-    background: var(--tint);
-    border: 1px solid var(--bdr);
-    color: var(--tone);
+    gap: 7px;
+    padding: 0;
+    background: none;
+    border: 0;
+    border-radius: 0;
+    color: var(--text-secondary);
     font-family: var(--font-sans);
-    font-size: 12px;
+    font-size: 12.5px;
     font-weight: 500;
-    line-height: 1;
+    line-height: 1.2;
     white-space: nowrap;
 }
 
@@ -1203,55 +1200,38 @@ input[type="file"]::file-selector-button {
     width: 6px;
     height: 6px;
     border-radius: 50%;
-    background: currentColor;
+    background: var(--tone);
     flex-shrink: 0;
 }
 
-.badge-success, .status-concluido, .status-aprovado, .status-ativo {
-    --tone: var(--success-text);
-    --tint: var(--success-bg);
-    --bdr: var(--success-border);
-}
-
-.badge-warning, .status-rascunho, .status-pendente {
-    --tone: var(--warning-text);
-    --tint: var(--warning-bg);
-    --bdr: var(--warning-border);
-}
-
-.badge-danger, .status-cancelado, .status-bloqueado {
-    --tone: var(--danger-text);
-    --tint: var(--danger-bg);
-    --bdr: var(--danger-border);
-}
-
+.badge-success, .status-concluido, .status-aprovado, .status-ativo { --tone: var(--success-solid); }
+.badge-warning, .status-rascunho, .status-pendente { --tone: var(--warning-solid); }
+.badge-danger, .status-cancelado, .status-bloqueado { --tone: var(--danger-solid); }
 .badge-info, .status-em_andamento,
-.badge-accent, .status-em_revisao {
-    --tone: var(--accent-brand);
-    --tint: var(--accent-brand-bg);
-    --bdr: var(--accent-brand-border);
-}
+.badge-accent, .status-em_revisao { --tone: var(--brand-primary); }
 
 /* Em andamento: ponto com anel, sem animação */
-.badge-live::before { box-shadow: 0 0 0 2px color-mix(in srgb, currentColor 25%, transparent); }
+.badge-live::before { box-shadow: 0 0 0 3px color-mix(in srgb, var(--tone) 22%, transparent); }
 
 .badge[role="button"] { cursor: pointer; }
-.badge[role="button"]:hover { border-color: var(--border-control); color: var(--text-primary); }
+.badge[role="button"]:hover {
+    color: var(--text-primary);
+    text-decoration: underline;
+    text-decoration-color: var(--border-strong);
+    text-underline-offset: 3px;
+}
 
-/* Contador em pill (abas, menus, cabeçalhos) */
+/* Contador: número discreto, sem caixa (abas, menus, cabeçalhos) */
 .count-pill,
 .tab-count {
     display: inline-flex;
     align-items: center;
-    justify-content: center;
-    min-width: 20px;
-    height: 18px;
-    padding: 0 6px;
-    border-radius: var(--radius-sm);
-    background: var(--bg-subtle);
-    color: var(--text-secondary);
-    font-size: 11px;
-    font-weight: 600;
+    min-width: 0;
+    padding: 0;
+    background: none;
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 500;
     letter-spacing: 0;
     font-variant-numeric: tabular-nums;
 }
@@ -1738,15 +1718,19 @@ input[type="file"]::file-selector-button {
 .notice-row .mono {
     display: inline-flex;
     align-items: center;
-    height: 22px;
-    padding: 0 9px;
+    gap: 7px;
     margin-right: 10px;
-    border-radius: var(--radius-sm);
-    background: var(--warning-bg);
-    font-size: 11px;
+    font-size: 12.5px;
     font-weight: 600;
     text-transform: capitalize;
     color: var(--warning-text);
+}
+.notice-row .mono::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--warning-solid);
 }
 .notice-row:last-of-type { margin-bottom: var(--space-5); }
 
@@ -2712,14 +2696,12 @@ input[type="file"]::file-selector-button {
     gap: 6px;
     margin-top: 7px;
 }
+.event-pills { gap: 4px 14px; }
 .pill {
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    height: 22px;
-    padding: 0 8px;
-    border-radius: var(--radius-sm);
-    background: var(--bg-subtle);
+    padding: 0;
     color: var(--text-secondary);
     font-size: 11.5px;
     font-weight: 500;
@@ -2839,16 +2821,6 @@ input[type="file"]::file-selector-button {
 .kpi-panel,
 .figures { box-shadow: var(--shadow-card); }
 
-/* ---------- Badges: pastilha discreta com ponto ---------- */
-.badge,
-.status-badge {
-    height: 22px;
-    padding: 0 8px;
-    border-radius: var(--radius-pill);
-    font-weight: 500;
-}
-.count-pill,
-.tab-count { border-radius: var(--radius-pill); }
 
 /* ---------- Abas: neutras; o destaque fica com o menu ---------- */
 .tabs, .tabs-nav { gap: var(--space-5); }
@@ -2862,12 +2834,9 @@ input[type="file"]::file-selector-button {
     border-bottom-color: var(--text-primary);
 }
 .tab-btn .mono,
-.tab-btn .tab-count { border-radius: var(--radius-pill); }
+.tab-btn .tab-count { min-width: 0; height: auto; background: none; padding: 0; color: var(--text-muted); font-weight: 500; }
 .tab-btn.active .mono,
-.tab-btn.active .tab-count {
-    background: var(--action-primary);
-    color: var(--action-primary-text);
-}
+.tab-btn.active .tab-count { color: var(--text-primary); }
 
 /* ---------- Modais: cabeçalho sem filete, rodapé separado ---------- */
 .modal-header {
