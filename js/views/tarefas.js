@@ -104,7 +104,7 @@ function badgeDesfecho(t) {
 
 function chipsTags(tags, clicavel) {
     if (!tags || tags.length === 0) return '';
-    return tags.map(tag => `<span class="badge"${clicavel ? ` role="button" tabindex="0" title="Filtrar por esta tag" onclick="event.stopPropagation(); window.filtrarAcervoPorTag('${escT(tag).replace(/'/g, '&#39;')}')"` : ''}>${escT(tag)}</span>`).join(' ');
+    return tags.map(tag => `<span class="badge badge-tag"${clicavel ? ` role="button" tabindex="0" title="Filtrar por esta tag" onclick="event.stopPropagation(); window.filtrarAcervoPorTag('${escT(tag).replace(/'/g, '&#39;')}')"` : ''}>${escT(tag)}</span>`).join(' ');
 }
 
 function buscarTarefaEmCache(id) {
@@ -886,7 +886,7 @@ function criarInputDeTags(idContainer, iniciais) {
 
     const desenhar = () => {
         chips.innerHTML = tags.map((tag, i) => `
-            <span class="badge">${escT(tag)}
+            <span class="badge badge-tag">${escT(tag)}
                 <button type="button" data-i="${i}" aria-label="Remover tag">&times;</button>
             </span>`).join('');
         chips.querySelectorAll('button').forEach(b => {

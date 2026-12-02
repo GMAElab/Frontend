@@ -285,7 +285,7 @@ function renderVinculosDoProcesso(proc) {
     const esc = window.escapeHTML;
 
     const pessoas = proc.membros.length
-        ? proc.membros.map(m => `<span class="badge">${esc(m.nome)}</span>`).join(' ')
+        ? proc.membros.map(m => `<span class="badge badge-plain">${esc(m.nome)}</span>`).join(' ')
         : (proc.equipe ? esc(proc.equipe) : '<span class="text-faint">Nenhuma pessoa vinculada.</span>');
 
     const equipamentos = proc.equipamentos.length

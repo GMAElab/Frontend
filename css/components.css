@@ -1173,12 +1173,17 @@ input[type="file"]::file-selector-button {
 
 /* ==========================================
    STATUS: ponto colorido + texto neutro, sem caixa.
-   A cor fica só no ponto (--tone); o texto diz o estado,
-   então a cor nunca é a única pista.
+   O estado se lê pela FORMA do marcador e pelo texto; a cor reforça.
+     anel vazado  → neutro / encerrado
+     ponto cheio  → estado com tom (ok, atenção, erro, info)
+     meio círculo → em andamento (.badge-live)
+   O texto leva só um toque do tom (mistura com o texto principal),
+   então continua legível (AA) nos dois temas.
    ========================================== */
 .badge,
 .status-badge {
     --tone: var(--border-control);
+    --tone-text: var(--text-secondary);
     display: inline-flex;
     align-items: center;
     gap: 7px;
@@ -1190,34 +1195,98 @@ input[type="file"]::file-selector-button {
     font-family: var(--font-sans);
     font-size: 12.5px;
     font-weight: 500;
-    line-height: 1.2;
+    line-height: 1.25;
     white-space: nowrap;
+    vertical-align: middle;
+    font-variant-numeric: tabular-nums;
 }
 
+/* Marcador: 8px, desenhado só com borda e preenchimento */
 .badge::before,
 .status-badge::before {
     content: "";
-    width: 6px;
-    height: 6px;
+    box-sizing: border-box;
+    width: 8px;
+    height: 8px;
     border-radius: 50%;
-    background: var(--tone);
+    border: 1.5px solid var(--tone);
+    background: transparent;
     flex-shrink: 0;
 }
 
-.badge-success, .status-concluido, .status-aprovado, .status-ativo { --tone: var(--success-solid); }
-.badge-warning, .status-rascunho, .status-pendente { --tone: var(--warning-solid); }
-.badge-danger, .status-cancelado, .status-bloqueado { --tone: var(--danger-solid); }
+/* Estados com tom: ponto cheio + texto tingido */
+.badge-success, .status-concluido, .status-aprovado, .status-ativo {
+    --tone: var(--success-solid);
+    --tone-text: var(--success-text);
+}
+.badge-warning, .status-rascunho, .status-pendente {
+    --tone: var(--warning-solid);
+    --tone-text: var(--warning-text);
+}
+.badge-danger, .status-cancelado, .status-bloqueado {
+    --tone: var(--danger-solid);
+    --tone-text: var(--danger-text);
+}
 .badge-info, .status-em_andamento,
-.badge-accent, .status-em_revisao { --tone: var(--brand-primary); }
+.badge-accent, .status-em_revisao {
+    --tone: var(--brand-primary);
+    --tone-text: var(--accent-brand);
+}
+:is(.badge-success, .badge-warning, .badge-danger, .badge-info, .badge-accent,
+    .status-concluido, .status-aprovado, .status-ativo, .status-rascunho, .status-pendente,
+    .status-cancelado, .status-bloqueado, .status-em_andamento, .status-em_revisao) {
+    color: color-mix(in srgb, var(--tone-text) 62%, var(--text-primary));
+}
+:is(.badge-success, .badge-warning, .badge-danger, .badge-info, .badge-accent,
+    .status-concluido, .status-aprovado, .status-ativo, .status-rascunho, .status-pendente,
+    .status-cancelado, .status-bloqueado, .status-em_revisao)::before {
+    background: var(--tone);
+}
 
-/* Em andamento: ponto com anel, sem animação */
-.badge-live::before { box-shadow: 0 0 0 3px color-mix(in srgb, var(--tone) 22%, transparent); }
+/* Em andamento: meio círculo (metade preenchida), sem animação */
+.badge-live::before,
+.status-em_andamento::before {
+    background: conic-gradient(var(--tone) 0 50%, transparent 50% 100%);
+}
 
-.badge[role="button"] { cursor: pointer; }
+/* Tag: "#rótulo", sem marcador */
+.badge.badge-tag { gap: 1px; color: var(--text-secondary); font-weight: 500; }
+.badge.badge-tag::before {
+    content: "#";
+    width: auto;
+    height: auto;
+    border: 0;
+    border-radius: 0;
+    color: var(--text-muted);
+    font-weight: 400;
+}
+
+/* Texto simples (nomes, rótulos): sem marcador; vizinhos separados por "·" */
+.badge.badge-plain { color: var(--text-primary); font-weight: 400; }
+.badge.badge-plain::before { content: none; }
+.badge.badge-plain + .badge.badge-plain::before {
+    content: "·";
+    width: auto;
+    height: auto;
+    border: 0;
+    margin-right: 1px;
+    color: var(--text-muted);
+}
+
+/* Separação entre selos lado a lado */
+.badge + .badge { margin-left: 6px; }
+.badge.badge-plain + .badge.badge-plain { margin-left: 6px; }
+
+.badge[role="button"] {
+    cursor: pointer;
+    border-radius: var(--radius-sm);
+    transition: color var(--t-fast);
+}
 .badge[role="button"]:hover {
     color: var(--text-primary);
     text-decoration: underline;
     text-decoration-color: var(--border-strong);
+    text-decoration-thickness: 1px;
     text-underline-offset: 3px;
 }
 
@@ -1855,14 +1924,21 @@ input[type="file"]::file-selector-button {
     flex-shrink: 0;
     display: inline-flex;
     align-items: center;
+    gap: 6px;
     height: 20px;
-    padding: 0 8px;
-    border-radius: var(--radius-sm);
-    background: var(--tint);
+    padding: 0;
+    background: none;
     color: var(--tone);
-    font-size: 10.5px;
-    font-weight: 700;
+    font-size: 12px;
+    font-weight: 600;
     text-transform: capitalize;
+}
+.toast .tag::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: currentColor;
 }
 
 .toast-msg { flex: 1; min-width: 0; padding-top: 1px; }
@@ -2108,6 +2184,28 @@ input[type="file"]::file-selector-button {
 .request-row select { width: auto; }
 .attach-label { display: inline-flex; margin: 0; font-size: 12.5px; color: var(--text-muted); }
 .tag-chips:empty { display: none; }
+.tag-chips { column-gap: var(--space-4); }
+.tag-chips .badge + .badge { margin-left: 0; }
+.tag-chips .badge button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    margin-left: 3px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: none;
+    color: var(--text-muted);
+    font: inherit;
+    font-size: 14px;
+    line-height: 1;
+    cursor: pointer;
+    transition: background-color var(--t-fast), color var(--t-fast);
+}
+.tag-chips .badge button:hover { background: var(--bg-subtle); color: var(--text-primary); }
+.tag-chips .badge button:focus-visible { outline: 2px solid var(--accent-brand); outline-offset: 1px; }
 .pta-resumo { font-size: 13px; color: var(--text-secondary); }
 .pta-resumo:empty { display: none; }
 .stack { display: flex; flex-direction: column; gap: var(--space-3); }

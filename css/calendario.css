@@ -203,14 +203,14 @@
 }
 
 .cal-day-holiday-tag {
+    --tone: var(--warning-solid);
+    display: block;
     margin-top: 2px;
-    padding: 2px 7px;
-    border-radius: var(--radius-sm);
-    background: var(--warning-tint);
-    border: 1px solid var(--warning-border);
-    color: var(--warning-ink);
-    font-size: 10px;
-    font-weight: 600;
+    padding: 0;
+    background: none;
+    color: var(--warning-text);
+    font-size: 11px;
+    font-weight: 500;
     max-width: 100%;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -487,31 +487,34 @@
     border-radius: var(--radius-sm);
 }
 
+/* Eventos no mês e feriados: ponto colorido + texto, sem caixa */
 .cal-month-pill {
-    font-size: 11px;
-    padding: 2px 6px;
-    border-radius: var(--radius-sm);
+    --tone: var(--border-control);
+    display: block;
+    font-size: 11.5px;
+    padding: 1px 0;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
     font-weight: 500;
+    color: var(--text-secondary);
+}
+.cal-month-pill::before,
+.cal-day-holiday-tag::before {
+    content: "";
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    margin-right: 5px;
+    border-radius: 50%;
+    background: var(--tone, var(--warning-solid));
+    vertical-align: 1px;
+    flex-shrink: 0;
 }
 
-.cal-month-pill.mine {
-    background: var(--accent-solid);
-    color: var(--accent-ink);
-}
-
-.cal-month-pill.other {
-    background: var(--surface-3);
-    color: var(--text-2);
-}
-
-.cal-month-pill.holiday {
-    background: var(--warning-tint);
-    color: var(--warning-ink);
-    border: 1px solid var(--warning-border);
-}
+.cal-month-pill.mine { --tone: var(--brand-primary); color: var(--text-primary); }
+.cal-month-pill.other { --tone: var(--border-control); }
+.cal-month-pill.holiday { --tone: var(--warning-solid); color: var(--warning-text); }
 
 .cal-month-more {
     font-size: 10.5px;

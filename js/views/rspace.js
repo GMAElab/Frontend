@@ -434,7 +434,7 @@
                         <tbody>
                             ${docs.map((d) => {
                                 const docIdNum = Number(d.id) || 0;
-                                const tagsHtml = (d.tags || []).map((t) => `<span class="code-pill" style="font-size:10.5px;">${window.escapeHTML(t)}</span>`).join(' ');
+                                const tagsHtml = (d.tags || []).map((t) => `<span class="badge badge-tag">${window.escapeHTML(t)}</span>`).join(' ');
                                 const dataMod = d.modificado_em ? new Date(d.modificado_em).toLocaleDateString('pt-BR') : '—';
                                 return `
                                     <tr class="clickable" tabindex="0" onclick="window.rspaceVerDocumento(${docIdNum})">
@@ -506,7 +506,7 @@
             document.getElementById('rdoc-title').textContent = doc.titulo;
 
             const docIdNum = Number(doc.id) || 0;
-            const tagsHtml = (doc.tags || []).map((t) => `<span class="code-pill">${window.escapeHTML(t)}</span>`).join(' ');
+            const tagsHtml = (doc.tags || []).map((t) => `<span class="badge badge-tag">${window.escapeHTML(t)}</span>`).join(' ');
             const fieldsHtml = (doc.fields || []).map((f, idx) => {
                 const arquivosHtml = (f.arquivos || []).map((arq) => `
                     <button type="button" class="btn btn-secondary btn-sm" data-rspace-download-id="${Number(arq.id) || 0}" data-rspace-download-name="${window.escapeHTML(arq.nome || '')}">
