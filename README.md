@@ -132,7 +132,8 @@ A arquitetura de pastas foi pensada para manter a separação de responsabilidad
     ├── auth.js           # Login, 2FA e recuperação de senha
     ├── register.js       # Envio do pedido de cadastro
     ├── ui.js             # Roteador de telas, manipulação de DOM e Toasts
-    ├── shell.js          # Tema, paleta de comandos, atalhos de teclado e indicador de conexão
+    ├── shell.js          # Tema, paleta de comandos, atalhos de teclado, trilha e contadores do menu
+    ├── notificacoes.js   # Sino da barra superior e avisos "Precisa de você" (a partir de /painel/resumo)
     ├── salvaguardas.js   # Rascunhos, envio duplicado, foco dos modais, teclado e validação
     ├── listagem.js       # Tabela com busca, filtros e paginação, usada pelas listas
     ├── vinculos.js       # Opções de equipamentos e pessoas para filtros e formulários

@@ -89,63 +89,9 @@
     // ==========================================
     function plural(n, um, varios) { return `${n} ${n === 1 ? um : varios}`; }
 
-    function avisosDoColaborador(eu) {
-        const avisos = [];
-        if (eu.relata_no_mes && !eu.relato_do_mes_enviado) {
-            avisos.push({ tag: 'Relato mensal', tom: 'warning', titulo: `Registre seu PTA de ${esc(eu.mes_nome)}`,
-                texto: 'Seu PTA ainda não foi enviado. Informe o avanço de cada tópico de pesquisa.',
-                view: 'pta', acao: 'Registrar PTA' });
-        }
-        if (eu.relatos_devolvidos > 0) {
-            avisos.push({ tag: 'PTA mensal', tom: 'danger', titulo: `${plural(eu.relatos_devolvidos, 'PTA devolvido', 'PTAs devolvidos')} para ajuste`,
-                texto: 'A coordenação pediu ajustes no seu planejamento mensal. Veja o motivo e reenvie.',
-                view: 'pta', acao: 'Corrigir PTA' });
-        }
-        if (eu.atrasadas > 0) {
-            avisos.push({ tag: 'Tarefas', tom: 'danger', titulo: `Você tem ${plural(eu.atrasadas, 'tarefa atrasada', 'tarefas atrasadas')}`,
-                texto: 'Atualize o andamento ou combine um novo prazo com a coordenação.',
-                view: 'tarefas', acao: 'Abrir tarefas' });
-        }
-        if (!avisos.length) {
-            avisos.push({ tag: 'Em dia', tom: 'ok', titulo: 'Tudo em dia por aqui',
-                texto: 'Nenhum PTA pendente nem tarefa atrasada. Confira os POPs e a agenda dos equipamentos antes da próxima rotina de bancada.',
-                view: 'equipments', acao: 'Ver equipamentos' });
-        }
-        return avisos;
-    }
-
-    function avisosDoGestor(resumo) {
-        const avisos = [];
-        const relatos = resumo.equipe.relatos;
-        const ptaAnual = resumo.equipe.pta_anual;
-        const tarefas = resumo.equipe.tarefas;
-        if (resumo.cadastros_pendentes > 0) {
-            avisos.push({ tag: 'Cadastro', tom: 'warning', titulo: `${plural(resumo.cadastros_pendentes, 'pedido', 'pedidos')} de cadastro aguardando aprovação`,
-                texto: 'Revise os pedidos para liberar o acesso de novos membros ao portal.',
-                view: 'admin', acao: 'Abrir administração' });
-        }
-        if (relatos.aguardando_avaliacao > 0) {
-            avisos.push({ tag: 'PTAs', tom: 'brand', titulo: `${plural(relatos.aguardando_avaliacao, 'PTA aguarda', 'PTAs aguardam')} sua avaliação`,
-                texto: `PTA de ${esc(relatos.mes_nome)} enviados pela equipe.`,
-                view: 'pta', acao: 'Avaliar PTAs' });
-        }
-        if (resumo.papel === 'admin' && ptaAnual && ptaAnual.atrasados_qtd > 0) {
-            avisos.push({ tag: 'PTA anual', tom: 'danger', titulo: `${plural(ptaAnual.atrasados_qtd, 'tópico', 'tópicos')} do planejamento anual com prazo vencido`,
-                texto: 'Tópicos com previsão encerrada e avanço abaixo de 100%. Veja quais e combine a revisão com os responsáveis.',
-                view: 'pta', acao: 'Ver planejamento' });
-        }
-        if (tarefas.atrasadas > 0) {
-            avisos.push({ tag: 'Tarefas', tom: 'danger', titulo: `${plural(tarefas.atrasadas, 'tarefa atrasada', 'tarefas atrasadas')} na equipe`,
-                texto: 'Abra a lista para ver quem está com entregas vencidas e redistribuir se for preciso.',
-                view: 'tarefas', acao: 'Abrir tarefas' });
-        }
-        if (!avisos.length) {
-            avisos.push({ tag: 'Em dia', tom: 'ok', titulo: 'Equipe em dia',
-                texto: 'Nenhum pedido de cadastro, PTA ou tarefa atrasada aguardando você.',
-                view: 'tarefas', acao: 'Abrir tarefas' });
-        }
-        return avisos;
-    }
+    // Os avisos são montados em js/notificacoes.js (os mesmos do sino da barra superior)
+    const avisosDoColaborador = (eu) => window.Notificacoes.avisosDoColaborador(eu);
+    const avisosDoGestor = (resumo) => window.Notificacoes.avisosDoGestor(resumo);
 
     // Quantos avisos pedem ação (o "em dia" não conta)
     const avisosPendentes = (avisos) => avisos.filter(a => a.tom !== 'ok').length;
@@ -194,20 +140,6 @@
         if (ehAdmin) lede.textContent = 'Visão da equipe, dos prazos do PTA e das entregas do laboratório.';
         else if (pendentes) lede.textContent = `${pendentes === 1 ? 'Um item precisa' : `${pendentes} itens precisam`} de você. O restante está em dia.`;
         else lede.textContent = 'Nada pendente com você. Bom trabalho.';
-    }
-
-    // Pendências ao lado dos itens do menu lateral
-    function atualizarContadores(resumo) {
-        const contar = window.Shell?.definirContador;
-        if (!contar) return;
-        if (resumo.gestor) {
-            contar('tarefas', resumo.equipe?.tarefas?.atrasadas || 0);
-            contar('pta', resumo.equipe?.relatos?.aguardando_avaliacao || 0);
-        } else {
-            const eu = resumo.eu || {};
-            contar('tarefas', eu.atrasadas || 0);
-            contar('pta', (eu.relata_no_mes && !eu.relato_do_mes_enviado ? 1 : 0) + (eu.relatos_devolvidos || 0));
-        }
     }
 
     function rodape() {
@@ -612,7 +544,7 @@
             alvo.innerHTML = montarGrade(principal) + rodape();
             ligarAgenda(alvo, entregas);
             atualizarLede(avisosPendentes(avisos), ehAdmin);
-            atualizarContadores(resumo);
+            window.Notificacoes?.aplicar(resumo); // sino e contadores do menu, sem nova busca
         } catch (erro) {
             if (document.getElementById('painel-inicio')) {
                 alvo.innerHTML = window.UI.errorState('Não foi possível carregar o painel.');

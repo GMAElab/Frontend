@@ -11,9 +11,9 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap">
-    <link rel="stylesheet" href="tokens.css?v=8">
+    <link rel="stylesheet" href="tokens.css?v=9">
     <link rel="stylesheet" href="css/global.css?v=26">
-    <link rel="stylesheet" href="css/layout.css?v=28">
+    <link rel="stylesheet" href="css/layout.css?v=30">
     <link rel="stylesheet" href="css/components.css?v=28">
     <link rel="stylesheet" href="css/calendario.css?v=9">
     <link rel="stylesheet" href="css/pta.css?v=5">
@@ -98,13 +98,27 @@
     <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
 
     <div class="main-wrapper">
-        <!-- Barra superior: onde estou (preenchida pelo ui.js/shell.js) -->
+        <!-- Barra superior: onde estou (preenchida pelo ui.js/shell.js) + sino de notificações (notificacoes.js) -->
         <header class="app-topbar">
             <nav class="crumbs" aria-label="Você está em">
                 <span class="crumb-group" id="current-page-group"></span>
                 <span class="crumb-sep" aria-hidden="true">/</span>
                 <span id="current-page-title" aria-current="page">Início</span>
             </nav>
+            <div class="notif guest-hide" id="notif">
+                <button type="button" class="icon-btn notif-btn" id="btn-notificacoes" aria-label="Notificações" aria-haspopup="dialog" aria-expanded="false" aria-controls="notif-painel">
+                    <svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+                    <span class="notif-badge" id="notif-badge" aria-hidden="true" hidden></span>
+                </button>
+                <div class="notif-panel" id="notif-painel" role="dialog" aria-labelledby="notif-titulo" hidden>
+                    <div class="notif-head">
+                        <h2 id="notif-titulo">Notificações</h2>
+                        <button type="button" class="link-btn muted" data-notif-atualizar>Atualizar</button>
+                    </div>
+                    <ul class="notif-list" id="notif-lista" aria-live="polite"></ul>
+                    <p class="notif-foot" id="notif-sync"></p>
+                </div>
+            </div>
         </header>
         <main id="dynamic-content" class="content-area" tabindex="-1"></main>
     </div>
@@ -309,10 +323,11 @@
     <script src="js/ui.js?v=3404"></script>
     <script src="js/salvaguardas.js?v=3"></script>
     <script src="js/shell.js?v=13"></script>
+    <script src="js/notificacoes.js?v=1"></script>
     <script src="js/auth.js?v=2004"></script>
     <script src="js/listagem.js?v=3"></script>
     <script src="js/vinculos.js?v=2"></script>
-    <script src="js/views/inicio.js?v=11"></script>
+    <script src="js/views/inicio.js?v=12"></script>
     <script src="js/views/equipments.js?v=10"></script>
     <script src="js/views/agendamentos.js?v=2"></script>
     <script src="js/views/processes.js?v=8"></script>

@@ -36,8 +36,9 @@
     --signal: #E8590C;             /* pontos de atenção, contadores, anel de foco */
     --signal-text: #B93F0A;        /* texto laranja sobre branco (5,4:1) */
     --focus-ring: #E8590C;
+    --on-signal: #111412;          /* texto sobre o laranja (número do sino), nos dois temas */
 
-    --danger-primary: #C42B1C;     /* fundo sólido de excluir (texto branco 5,6:1) */
+    --danger-primary: #C42B1C;    /* fundo sólido de excluir (texto branco 5,6:1) */
     --danger-soft: #FCEEEC;
     --on-danger: #FFFFFF;          /* texto sobre --danger-primary, nos dois temas */
 

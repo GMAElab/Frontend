@@ -396,7 +396,7 @@ body[data-guest="true"] .guest-hide { display: none !important; }
     border-radius: var(--radius-lg);
 }
 
-/* ---------- Barra superior: onde estou (trilha "Grupo / Tela") ---------- */
+/* ---------- Barra superior: onde estou (trilha "Grupo / Tela") + sino ---------- */
 .app-topbar {
     position: sticky;
     top: 0;
@@ -429,6 +429,106 @@ body[data-guest="true"] .guest-hide { display: none !important; }
     overflow: hidden;
     text-overflow: ellipsis;
 }
+
+/* ---------- Sino de notificações (js/notificacoes.js) ---------- */
+.notif { position: relative; margin-left: auto; }
+
+.notif-btn {
+    position: relative;
+    width: 36px;
+    height: 36px;
+    color: var(--text-secondary);
+}
+.notif-btn[aria-expanded="true"] { background: var(--bg-subtle); color: var(--text-primary); }
+
+/* Novas: número sobre ponto laranja, no canto do sino */
+.notif-badge {
+    position: absolute;
+    top: 3px;
+    right: 2px;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-pill);
+    background: var(--signal);
+    color: var(--on-signal);
+    box-shadow: 0 0 0 2px var(--bg-workspace);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 500;
+    line-height: 1;
+}
+.notif-badge[hidden] { display: none; }
+
+.notif-panel {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    z-index: var(--z-modal);
+    width: min(400px, calc(100vw - 24px));
+    max-height: min(520px, 72vh);
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-surface);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-pop);
+    overflow: hidden;
+}
+.notif-panel[hidden] { display: none; }
+
+.notif-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    padding: 14px 12px 10px 16px;
+    border-bottom: 1px solid var(--border-soft);
+}
+.notif-head h2 { font-size: 15px; font-weight: 600; }
+
+.notif-list { list-style: none; flex: 1; overflow-y: auto; }
+
+.notif-item {
+    display: grid;
+    grid-template-columns: 8px minmax(0, 1fr);
+    gap: 4px 12px;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border-soft);
+}
+.notif-item:last-child { border-bottom: 0; }
+.notif-item .attn-dot { margin-top: 6px; }
+.notif-item.is-new { background: var(--bg-inset); }
+.notif-item .link-btn { grid-column: 2; justify-self: start; margin-left: -8px; }
+
+.notif-body { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.notif-title { font-size: 14px; font-weight: 600; color: var(--text-primary); text-wrap: pretty; }
+.notif-text { font-size: 13px; line-height: 1.5; color: var(--text-muted); text-wrap: pretty; }
+.notif-meta { font-family: var(--font-mono); font-size: 12px; color: var(--text-muted); }
+.notif-new { color: var(--signal-text); }
+
+.notif-empty {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: var(--space-8) var(--space-6);
+    text-align: center;
+    font-size: 13.5px;
+    color: var(--text-muted);
+}
+.notif-empty strong { font-weight: 600; color: var(--text-primary); }
+
+.notif-foot {
+    padding: 10px 16px;
+    border-top: 1px solid var(--border-soft);
+    background: var(--bg-inset);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--text-muted);
+}
+.notif-foot:empty { display: none; }
 
 .content-area {
     flex: 1;
@@ -636,8 +736,13 @@ body[data-guest="true"] .guest-hide { display: none !important; }
     gap: var(--space-5);
     margin: calc(var(--space-2) * -1) 0 var(--space-6);
     border-bottom: 1px solid var(--border-soft);
+    /* Rola na horizontal se faltar espaço (celular), mas sem barra visível:
+       o sublinhado da aba ativa (margin-bottom: -1px) não pode gerar rolagem vertical */
     overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
 }
+.auth-switcher::-webkit-scrollbar { display: none; }
 
 .auth-switch-btn {
     display: inline-flex;
@@ -823,8 +928,9 @@ body[data-guest="true"] .guest-hide { display: none !important; }
 
 @media (max-width: 760px) {
     .content-area { padding: var(--space-5) var(--space-4) var(--space-8); }
-    /* No celular a barra mínima já mostra onde se está */
-    .app-topbar { display: none; }
+    /* No celular a trilha some (a barra mínima já orienta); fica só o sino */
+    .app-topbar { min-height: 48px; padding: 6px var(--space-3); }
+    .app-topbar .crumbs { display: none; }
 
     .columns, .columns-main-aside { grid-template-columns: 1fr; gap: var(--space-8); }
 
