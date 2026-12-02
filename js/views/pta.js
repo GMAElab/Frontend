@@ -94,7 +94,7 @@
         if (!ma) return '';
         const relatos = ma.relatos || [];
         if (!relatos.length) {
-            return `<span class="pta-anterior-vazio">Nada relatado em ${esc(nomeMes(ma.mes).toLowerCase())}${ma.mes === 12 ? ` de ${ma.ano}` : ''}.</span>`;
+            return `<span class="pta-anterior-vazio">Nenhum PTA enviado em ${esc(nomeMes(ma.mes).toLowerCase())}${ma.mes === 12 ? ` de ${ma.ano}` : ''}.</span>`;
         }
         const varios = relatos.length > 1;
         const rotuloDe = (r) => [varios || !r.meu ? (r.meu ? 'Você' : r.autor) : '', `${r.percentual_avanco}%`,
@@ -173,7 +173,7 @@
     }
 
     async function abrirHistorico(relatoId, titulo) {
-        const modal = abrirModal({ id: 'pta-historico', eyebrow: 'histórico do relato', titulo, corpo: `<div id="pta-historico-corpo">${window.UI.loading()}</div>`, tamanho: 'modal-sm' });
+        const modal = abrirModal({ id: 'pta-historico', eyebrow: 'histórico do PTA ', titulo, corpo: `<div id="pta-historico-corpo">${window.UI.loading()}</div>`, tamanho: 'modal-sm' });
         try {
             const eventos = await req(`/pta/relatorios/${relatoId}/historico`);
             const corpo = modal.querySelector('#pta-historico-corpo');
@@ -292,7 +292,7 @@
         const dev = document.getElementById('pta-devolvidos');
         dev.innerHTML = d.devolvidos.length ? `
             <div class="note danger pta-devolvidos" role="alert">
-                <strong>${d.devolvidos.length === 1 ? '1 relato devolvido para ajuste' : `${d.devolvidos.length} relatos devolvidos para ajuste`}</strong>
+                <strong>${d.devolvidos.length === 1 ? '1 PTA devolvido para ajuste' : `${d.devolvidos.length} PTAs devolvidos para ajuste`}</strong>
                 <ul>${d.devolvidos.map(r => `
                     <li>
                         <span><strong>${esc(r.topico_titulo || 'Tópico')}</strong> · ${esc(mesAno(r.mes, r.ano))}${r.motivo ? `<br><span class="pta-motivo">“${esc(r.motivo)}”${r.avaliador ? ` · ${esc(r.avaliador)}` : ''}</span>` : ''}</span>
@@ -310,7 +310,7 @@
                 <span class="cluster">
                     ${aprovados ? `<span class="badge badge-success">${aprovados} aprovado${aprovados > 1 ? 's' : ''}</span>` : ''}
                     ${rascunhos.length ? `<span class="badge">${rascunhos.length} rascunho${rascunhos.length > 1 ? 's' : ''}</span>` : ''}
-                    ${ativos.length - enviados - rascunhos.length > 0 ? `<span class="badge badge-warning">${ativos.length - enviados - rascunhos.length} sem relato</span>` : ''}
+                    ${ativos.length - enviados - rascunhos.length > 0 ? `<span class="badge badge-warning">${ativos.length - enviados - rascunhos.length} sem PTA</span>` : ''}
                 </span>
             </div>` : '';
 
@@ -421,7 +421,7 @@
                                         <input type="text" class="form-control" id="${id('comentario')}" placeholder="Escreva uma nota" maxlength="2000" aria-label="Nova nota">
                                         <button type="button" class="btn btn-secondary btn-sm" data-acao="comentar" data-topico="${t.id}" data-relato="${meu.id}">Enviar</button>
                                     </div>
-                                    <button type="button" class="link-btn muted mt-sm" data-acao="historico" data-relato="${meu.id}" data-titulo="${esc(t.titulo)}">Ver histórico do relato</button>
+                                    <button type="button" class="link-btn muted mt-sm" data-acao="historico" data-relato="${meu.id}" data-titulo="${esc(t.titulo)}">Ver histórico do PTA</button>
                                 </div>` : ''}
                         </aside>
                     </div>
@@ -450,7 +450,7 @@
                         <p class="text-muted text-small mt-sm">${esc(dataHora(meu.avaliado_em))}</p>
                     </div>
                     ${notasHTML(meu.notas)}
-                    <button type="button" class="link-btn muted" data-acao="historico" data-relato="${meu.id}" data-titulo="${esc(t.titulo)}">Ver histórico do relato</button>
+                    <button type="button" class="link-btn muted" data-acao="historico" data-relato="${meu.id}" data-titulo="${esc(t.titulo)}">Ver histórico do PTA</button>
                 </aside>
             </div>` : `
             <div class="note ok"><strong>Este tópico já chegou a 100%.</strong> Não é preciso relatar novos meses.</div>
@@ -516,7 +516,7 @@
                 return;
             }
             if (avanco === t.ultimo_avanco && t.ultimo_avanco > 0) {
-                const ok = await window.UI.confirm(`O avanço informado (${avanco}%) é o mesmo do último relato deste tópico. Enviar assim mesmo?`, { title: 'Avanço repetido', confirmText: 'Enviar' });
+                const ok = await window.UI.confirm(`O avanço informado (${avanco}%) é o mesmo do último PTA deste tópico. Enviar assim mesmo?`, { title: 'Avanço repetido', confirmText: 'Enviar' });
                 if (!ok) return;
             }
         }
@@ -551,7 +551,7 @@
                     status: 'aguardando_aprovacao',
                 })) } });
                 if (r.erros.length) window.UI.showToast(`${r.salvos.length} enviado(s). Falhou: ${r.erros.map(e => e.erro).join('; ')}`, 'warning');
-                else window.UI.showToast(`${r.salvos.length} relato(s) enviado(s) para avaliação.`, 'success');
+                else window.UI.showToast(`${r.salvos.length} PTA(s) enviado(s) para avaliação.`, 'success');
                 await carregarFolha();
             } catch (err) { erroToast(err); }
         });
@@ -672,7 +672,7 @@
                     <div>
                         <p class="eyebrow">coordenação</p>
                         <h1>Planejamento mensal</h1>
-                        <p class="lede">Avalie os relatos do mês, acompanhe quem falta e feche o texto consolidado.</p>
+                        <p class="lede">Avalie os PTAs do mês, acompanhe quem falta e feche o texto consolidado.</p>
                     </div>
                     <div class="page-actions">
                         <button type="button" class="btn btn-secondary btn-sm" data-acao="ir-folha">Preencher meu PTA</button>
@@ -770,7 +770,7 @@
             </section>
 
             <section class="pta-secao">
-                <div class="section-head"><h3>Quem já relatou</h3><p class="meta">pessoas × tópicos em ${esc(nomeMes(G.mes).toLowerCase())}</p></div>
+                <div class="section-head"><h3>Quem já enviou o PTA</h3><p class="meta">pessoas × tópicos em ${esc(nomeMes(G.mes).toLowerCase())}</p></div>
                 ${renderMatriz(d)}
             </section>
 
@@ -800,7 +800,7 @@
     function renderFila(d, fila) {
         const recentes = d.relatos.filter(r => G.recentes.has(r.id) && r.status === 'consolidado');
         if (!fila.length && !recentes.length) {
-            return window.UI.emptyState({ title: 'Nada aguardando avaliação', description: `Nenhum relato de ${nomeMes(G.mes).toLowerCase()} está na fila.` });
+            return window.UI.emptyState({ title: 'Nada aguardando avaliação', description: `Nenhum PTA de ${nomeMes(G.mes).toLowerCase()} está na fila.` });
         }
         const total = fila.length;
         const sel = G.selecionados.size;
@@ -843,7 +843,7 @@
             <article class="entry pta-avaliacao${selecionado ? ' is-selected' : ''}" tabindex="0" data-relato="${r.id}">
                 <div class="entry-head">
                     <span class="cluster">
-                        <input type="checkbox" data-acao-change="selecionar" data-relato="${r.id}" ${selecionado ? 'checked' : ''} aria-label="Selecionar relato de ${esc(r.usuario_nome || '')}">
+                        <input type="checkbox" data-acao-change="selecionar" data-relato="${r.id}" ${selecionado ? 'checked' : ''} aria-label="Selecionar PTA de ${esc(r.usuario_nome || '')}">
                         ${window.UI.avatar(r.usuario_nome || '', { strong: true })}
                     </span>
                     <span class="cluster"><span class="mono">Avanço <strong>${r.percentual_avanco}%</strong></span>${abaixoDoEsperado(r.percentual_avanco, r.esperado) ? `<span class="badge badge-warning" title="Esperado para o mês: ${r.esperado}%">abaixo do esperado</span>` : ''}</span>

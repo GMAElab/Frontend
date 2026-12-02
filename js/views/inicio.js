@@ -107,7 +107,7 @@
         }
         if (!avisos.length) {
             avisos.push({ tag: 'Em dia', tom: 'ok', titulo: 'Tudo em dia por aqui',
-                texto: 'Nenhum relato pendente nem tarefa atrasada. Confira os POPs e a agenda dos equipamentos antes da próxima rotina de bancada.',
+                texto: 'Nenhum PTA pendente nem tarefa atrasada. Confira os POPs e a agenda dos equipamentos antes da próxima rotina de bancada.',
                 view: 'equipments', acao: 'Ver equipamentos' });
         }
         return avisos;
@@ -486,7 +486,7 @@
     function renderTabelaDePessoas(equipe) {
         const pessoas = pessoasRelevantes(equipe.pessoas);
         if (!pessoas.length) {
-            return window.UI.emptyState({ title: 'Ninguém com tarefas ou relatos', description: 'Atribua uma tarefa para começar a acompanhar a equipe.' });
+            return window.UI.emptyState({ title: 'Ninguém com tarefas ou PTAs', description: 'Atribua uma tarefa para começar a acompanhar a equipe.' });
         }
 
         const linhas = pessoas.map(p => `
