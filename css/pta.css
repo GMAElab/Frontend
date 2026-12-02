@@ -207,7 +207,7 @@
 
 .pta-avaliacao { outline: none; }
 .pta-avaliacao + .pta-avaliacao { margin-top: var(--space-2); }
-.pta-avaliacao:focus-visible { box-shadow: 0 0 0 2px var(--brand-primary); }
+.pta-avaliacao:focus-visible { box-shadow: 0 0 0 2px var(--focus-ring); }
 .pta-avaliacao.is-selected { border-color: var(--brand-primary); background: var(--brand-soft); }
 .pta-avaliacao .entry-head { align-items: center; }
 .pta-avaliacao .entry-head .cluster { gap: var(--space-2); }

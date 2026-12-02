@@ -1,83 +1,102 @@
 /* ==========================================
-   TOKENS DO DESIGN SYSTEM (design-system-enforcer)
+   TOKENS DO DESIGN SYSTEM "BANCADA" (design-system-enforcer)
    Fonte única de cor, borda, raio, sombra e tipografia.
-   Direção: minimalismo técnico moderno. Fundo cinza muito suave,
-   superfícies brancas com borda fina, cantos levemente arredondados,
-   tipografia escura e UMA cor de destaque (índigo) usada só onde orienta:
-   item ativo, links, foco, seleção e o dia ativo do calendário.
-   A ação primária é neutra (grafite), para o destaque não competir.
-   Pares de texto conferidos para WCAG AA (≥ 4.5:1) — ver SKILL.md §2.
+
+   Ideia central: uma folha branca sobre um chão cinza, e cor só quando
+   significa algo.
+     grafite  → ação principal, item selecionado, links
+     laranja  → atenção ("precisa de você") e foco de teclado
+     verde / azul / vermelho / roxo → estados (concluído, em andamento,
+                                       atrasado/erro, em revisão)
+   Os nomes das variáveis são os mesmos de antes (o JS e o CSS dependem
+   deles); só os valores mudaram. Pares de texto conferidos em WCAG AA.
    ========================================== */
 :root {
     /* ---------- Neutros ---------- */
-    --bg-canvas: #F7F8FA;          /* fundo geral da página */
-    --bg-workspace: #F7F8FA;       /* área útil: mesma cor do fundo (sem moldura) */
-    --bg-surface: #FFFFFF;         /* sidebar, tabelas, painéis, dropdowns, modais */
-    --bg-subtle: #F2F4F7;          /* hover sutil, trilhos, chips neutros */
-    --border-subtle: #E4E7EC;      /* a borda padrão de toda superfície */
+    --bg-canvas: #F1F2EF;          /* chão: fundo da página e da sidebar */
+    --bg-workspace: #FFFFFF;       /* folha: área de conteúdo */
+    --bg-surface: #FFFFFF;         /* tabelas, painéis, dropdowns, modais */
+    --bg-subtle: #F1F2EF;          /* hover sutil, trilhos, campos somente leitura */
+    --border-subtle: #E1E3DE;      /* borda padrão de toda superfície */
 
-    /* ---------- Cor de destaque (única) ---------- */
-    --brand-primary: #3E63DD;      /* índigo: ativo, links, foco (branco sobre ele 5,2:1) */
-    --brand-hover: #3451B2;
-    --brand-soft: #EEF2FE;
+    /* ---------- Ação e seleção (grafite) ---------- */
+    --brand-primary: #111412;      /* item selecionado, links, dia ativo */
+    --brand-hover: #2B302D;
+    --brand-soft: #F1F2EF;         /* fundo de selecionado suave */
+    --brand-border: #9AA19C;
 
-    --action-dark: #101828;        /* grafite: ação primária, marca */
-    --action-dark-hover: #1D2939;
+    --action-dark: #111412;        /* marca e ação principal */
+    --action-dark-hover: #2B302D;
 
-    /* Botão primário (grafite no claro; claro sobre grafite no escuro) */
-    --action-primary: #101828;
-    --action-primary-hover: #1D2939;
+    --action-primary: #111412;     /* botão primário */
+    --action-primary-hover: #2B302D;
     --action-primary-text: #FFFFFF;
 
-    --danger-primary: #D92D20;     /* fundo sólido de excluir (texto branco 4,8:1) */
-    --danger-soft: #FEF3F2;
+    /* ---------- Sinal: atenção e foco (laranja) ---------- */
+    --signal: #E8590C;             /* pontos de atenção, contadores, anel de foco */
+    --signal-text: #B93F0A;        /* texto laranja sobre branco (5,4:1) */
+    --focus-ring: #E8590C;
 
-    --text-primary: #101828;
-    --text-secondary: #475467;
-    --text-muted: #667085;         /* só sobre branco/--bg-hover/--bg-canvas */
+    --danger-primary: #C42B1C;     /* fundo sólido de excluir (texto branco 5,6:1) */
+    --danger-soft: #FCEEEC;
+    --on-danger: #FFFFFF;          /* texto sobre --danger-primary, nos dois temas */
+
+    /* ---------- Texto ---------- */
+    --text-primary: #111412;       /* 18:1 sobre branco */
+    --text-secondary: #3F4541;     /* 10:1 */
+    --text-muted: #5F6661;         /* 5,9:1 sobre branco · 5,2:1 sobre o chão */
 
     /* ---------- Auxiliares ---------- */
-    --bg-hover: #F9FAFB;           /* hover de linhas */
+    --bg-hover: #F8F9F7;           /* hover de linhas */
     --bg-input: #FFFFFF;
-    --bg-inset: #F9FAFB;
-    --border-soft: #EEF0F3;        /* divisórias internas de tabela */
-    --border-strong: #D0D5DD;      /* botões secundários e controles */
-    --border-control: #98A2B3;     /* hover de inputs, checkbox (≥ 3:1) */
-    --brand-border: #C6D4F9;
+    --bg-inset: #FAFAF9;           /* blocos de apoio dentro da folha */
+    --border-soft: #ECEEEA;        /* divisórias internas (linhas de tabela e listas) */
+    --border-strong: #D7DAD3;      /* botões secundários e campos */
+    --border-control: #9AA19C;     /* hover de campos, anel vazio de status (≥ 3:1) */
     --text-on-dark: #FFFFFF;
-    --accent-violet: #6E56CF;      /* variação de avatar de iniciais */
-    --rating: #F79009;
+    --accent-violet: #6941C6;      /* "em revisão" e variação de avatar */
+    --rating: #E8590C;
 
-    --success-text: #067647;
-    --success-bg: #ECFDF3;
-    --success-border: #ABEFC6;
-    --success-solid: #17B26A;
-    --warning-text: #B54708;
-    --warning-bg: #FFFAEB;
-    --warning-border: #FEDF89;
-    --warning-solid: #F79009;
-    --danger-text: #B42318;        /* texto vermelho sobre --danger-soft (5,9:1) */
-    --danger-border: #FECDCA;
-    --danger-solid: #D92D20;
+    /* ---------- Estados ---------- */
+    --success-text: #18794E;
+    --success-bg: #EEF6F1;
+    --success-border: #B9DCC8;
+    --success-solid: #18794E;
 
-    --overlay: rgb(16 24 40 / 0.36);
+    --warning-text: #B93F0A;       /* atenção = o próprio sinal laranja */
+    --warning-bg: #FDF1EA;
+    --warning-border: #F6C9AE;
+    --warning-solid: #E8590C;
 
-    /* ---------- Raios (levemente arredondados) ---------- */
-    --radius-lg: 8px;              /* containers: tabelas, painéis, modais */
-    --radius-panel: 8px;           /* painéis laterais (agenda) */
-    --radius-md: 8px;              /* cards internos e dropdowns */
-    --radius-sm: 6px;              /* botões, inputs, badges, itens de menu */
+    --danger-text: #C42B1C;
+    --danger-border: #F2C4BE;
+    --danger-solid: #C42B1C;
+
+    --info-text: #1D4ED8;          /* em andamento */
+    --info-bg: #EEF3FD;
+    --info-border: #C3D3F6;
+    --info-solid: #1D4ED8;
+
+    --review-solid: #6941C6;       /* em revisão */
+
+    --overlay: rgb(17 20 18 / 0.40);
+
+    /* ---------- Raios ---------- */
+    --radius-lg: 12px;             /* folha de conteúdo, modais, paleta */
+    --radius-panel: 10px;          /* painéis e tabelas */
+    --radius-md: 10px;             /* blocos internos, dropdowns */
+    --radius-sm: 8px;              /* botões, campos, itens de menu */
     --radius-pill: 999px;          /* só pontos de status e avatares */
 
-    /* ---------- Sombras: quase imperceptíveis; a borda separa ---------- */
-    --shadow-xs: 0 1px 2px rgb(16 24 40 / 0.05);     /* botões secundários e campos */
-    --shadow-card: 0 1px 2px rgb(16 24 40 / 0.04);   /* tabelas e painéis */
-    --shadow-float: 0 1px 2px rgb(16 24 40 / 0.04);
-    --shadow-pop: 0 0 0 1px rgb(16 24 40 / 0.06), 0 16px 32px -12px rgb(16 24 40 / 0.20);
+    /* ---------- Sombras: só o que flutua tem sombra ---------- */
+    --shadow-xs: none;
+    --shadow-card: none;
+    --shadow-float: 0 1px 2px rgb(17 20 18 / 0.05);
+    --shadow-pop: 0 0 0 1px rgb(17 20 18 / 0.06), 0 16px 40px -12px rgb(17 20 18 / 0.28);
 
     /* ---------- Tipografia ---------- */
-    --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
-    --font-code: ui-monospace, SFMono-Regular, 'Cascadia Mono', Menlo, Consolas, monospace;
+    --font-sans: 'Geist', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+    --font-code: 'Geist Mono', ui-monospace, SFMono-Regular, 'Cascadia Mono', Menlo, Consolas, monospace;
 
     /* ---------- Espaçamento (grade de 4px) ---------- */
     --space-1: 4px;
@@ -91,7 +110,7 @@
     --space-10: 40px;
     --space-12: 48px;
 
-    /* ---------- Aliases (nomes usados pelos componentes e pelo calendário) ---------- */
+    /* ---------- Aliases (nomes usados pelos componentes, calendário e JS) ---------- */
     --accent-brand: var(--brand-primary);
     --accent-brand-hover: var(--brand-hover);
     --accent-brand-bg: var(--brand-soft);
@@ -99,70 +118,77 @@
     --accent-primary: var(--action-dark);
     --accent-hover: var(--action-dark-hover);
     --danger-bg: var(--danger-soft);
-    --radius-card: var(--radius-lg);
+    --radius-card: var(--radius-panel);
 }
 
 /* ==========================================
-   MODO ESCURO (botão de tema) — mesmos nomes, valores escuros neutros.
+   MODO ESCURO — mesmos nomes, valores escuros neutros.
    Só em tela: na impressão valem sempre os tokens claros.
    ========================================== */
 @media screen {
     [data-theme="dark"] {
-        --bg-canvas: #0C0D10;
-        --bg-workspace: #0C0D10;
-        --bg-surface: #121417;
-        --bg-subtle: #1A1D22;
-        --border-subtle: #262A31;
+        --bg-canvas: #0D0F0E;
+        --bg-workspace: #151816;
+        --bg-surface: #151816;
+        --bg-subtle: #1D211F;
+        --border-subtle: #2A2F2C;
 
-        --brand-primary: #3E63DD;
-        --brand-hover: #3451B2;
-        --brand-soft: #182039;
+        --brand-primary: #EDEFEC;
+        --brand-hover: #FFFFFF;
+        --brand-soft: #1D211F;
+        --brand-border: #5C645F;
 
-        --action-dark: #1D2026;
-        --action-dark-hover: #262A31;
+        --action-dark: #EDEFEC;
+        --action-dark-hover: #FFFFFF;
 
-        --action-primary: #EDEEF0;
+        --action-primary: #EDEFEC;
         --action-primary-hover: #FFFFFF;
-        --action-primary-text: #101828;
+        --action-primary-text: #111412;
 
-        --danger-primary: #D92D20;
-        --danger-soft: #2A1414;
+        --signal: #F07A3A;
+        --signal-text: #F59A66;
+        --focus-ring: #F07A3A;
 
-        --text-primary: #EDEEF0;
-        --text-secondary: #C1C6CF;
-        --text-muted: #8E96A3;
+        --danger-primary: #B8301F;
+        --danger-soft: #2B1715;
 
-        --bg-hover: #16181C;
-        --bg-input: #121417;
-        --bg-inset: #15171B;
-        --border-soft: #1E2126;
-        --border-strong: #343A44;
-        --border-control: #5F6773;
-        --brand-border: #2B3A6B;
-        --text-on-dark: #FFFFFF;
-        --accent-violet: #A99BF0;
-        --rating: #FDB022;
+        --text-primary: #EDEFEC;
+        --text-secondary: #C3C8C4;
+        --text-muted: #949C96;
 
-        --success-text: #47CD89;
-        --success-bg: #0E2A1C;
-        --success-border: #1A4D33;
-        --success-solid: #17B26A;
-        --warning-text: #FDB022;
-        --warning-bg: #2B1F0A;
-        --warning-border: #5A4210;
-        --warning-solid: #F79009;
-        --danger-text: #F97066;
-        --danger-border: #5C2222;
-        --danger-solid: #F04438;
+        --bg-hover: #1A1D1B;
+        --bg-input: #151816;
+        --bg-inset: #121513;
+        --border-soft: #222724;
+        --border-strong: #363C38;
+        --border-control: #5C645F;
+        --text-on-dark: #111412;
+        --accent-violet: #A48AF0;
+        --rating: #F07A3A;
+
+        --success-text: #4CC38A;
+        --success-bg: #12261C;
+        --success-border: #1F4A33;
+        --success-solid: #3DAE78;
+
+        --warning-text: #F59A66;
+        --warning-bg: #2A1A10;
+        --warning-border: #5A3218;
+        --warning-solid: #F07A3A;
+
+        --danger-text: #F2735F;
+        --danger-border: #5A2620;
+        --danger-solid: #E5533F;
+
+        --info-text: #86A8F7;
+        --info-bg: #152036;
+        --info-border: #2A3E6B;
+        --info-solid: #5B86F0;
+
+        --review-solid: #A48AF0;
 
         --overlay: rgb(0 0 0 / 0.60);
-        --shadow-xs: none;
-        --shadow-card: none;
         --shadow-float: none;
         --shadow-pop: 0 0 0 1px var(--border-strong), 0 16px 40px -12px rgb(0 0 0 / 0.6);
-
-        /* links e texto índigo sobre fundo escuro precisam de um tom mais claro */
-        --accent-brand: #93A8F4;
-        --accent-brand-hover: #B4C3F8;
     }
 }

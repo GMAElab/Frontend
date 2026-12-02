@@ -15,7 +15,7 @@ Este projeto foi construído priorizando leveza, acessibilidade e ausência de d
 * **HTML5 & Acessibilidade**: Construído de forma estruturada (semântico) para garantir compatibilidade e usabilidade na maioria dos dispositivos com acesso à internet.
 * **JavaScript Moderno**: Código assíncrono (`async/await`), integração modular via escopo global (`window`) e comunicação orientada a eventos (`CustomEvents`).
 * **CSS Dinâmico**: Estilização baseada em variáveis CSS e estados controlados via JS para renderização de modais e transições de abas.
-* **Design system próprio** (minimalismo técnico moderno): tokens em `tokens.css` (cores, bordas, raios, sombras), tipografia Inter, espaçamento em escala de 4px. Tema claro por padrão e tema escuro opcional, guardado no navegador (`sgci-theme-v3`). Uma única cor de destaque (índigo) para item ativo, links e foco; cores de estado só para status: verde = concluído, âmbar = atenção, vermelho = atraso/erro.
+* **Design system "Bancada"**: tokens em `tokens.css` (cores, bordas, raios, sombras), tipografia Geist e Geist Mono, espaçamento em escala de 4px. Uma folha branca sobre um chão cinza, sem cards. Cor só quando significa algo: grafite para ação e seleção, laranja para atenção e foco, verde = concluído, azul = em andamento, vermelho = atraso/erro, roxo = em revisão. Tema claro por padrão e tema escuro opcional, guardado no navegador (`sgci-theme-v3`). Regras completas em `.claude/skills/design-system-enforcer/SKILL.md`; backup do visual anterior em `backups/`.
 * **Atalhos**: `Ctrl/⌘ + K` abre a paleta de comandos (ir para uma seção ou criar um registro), `/` foca a busca da lista, `G` seguido de uma letra navega (`G I` início, `G E` equipamentos, `G P` processos, `G O` POPs, `G M` planejamento, `G T` tarefas, `G A` artigos, `G D` administração). A tela atual fica no endereço (`#tarefas`), então recarregar a página não volta ao início.
 * **Proteção contra erros** (`js/salvaguardas.js`, vale para todas as telas):
   * Texto não salvo: fechar um modal com `Esc` ou trocar de tela pergunta antes. Formulários longos (relato mensal, tarefa, conclusão de tarefa, POP, processo, equipamento) guardam um rascunho no navegador, separado por pessoa, por 7 dias; ao reabrir, aparece a opção de restaurar. O rascunho é apagado quando o envio dá certo.
@@ -125,7 +125,7 @@ A arquitetura de pastas foi pensada para manter a separação de responsabilidad
 ├── dashboard.html        # Estrutura principal e esqueletos fixos de modais
 ├── css/
 │   ├── global.css        # Resets, tipografia e variáveis de cores
-│   ├── layout.css        # Estruturação de Sidebar, Topbar e grids
+│   ├── layout.css        # Sidebar, folha de conteúdo, barra superior, cabeçalho de página e login
 │   └── components.css    # Estilização de modais, tabelas, botões e cards
 └── js/
     ├── api.js            # Camada de serviços e comunicação com o Backend

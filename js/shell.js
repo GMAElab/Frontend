@@ -236,33 +236,39 @@
     }
 
     // ==========================================
-    // NAVEGAÇÃO: SIDEBAR FIXA COM ACORDEÃO
-    // No desktop a sidebar é fixa (sem recolher). Até 1023px ela vira gaveta,
-    // aberta pelo #menu-toggle da barra mínima (ui.js alterna .open no clique).
+    // NAVEGAÇÃO: SIDEBAR FIXA COM GRUPOS SEMPRE VISÍVEIS
+    // No desktop a sidebar é fixa. Até 1023px ela vira gaveta, aberta pelo
+    // #menu-toggle da barra mínima (ui.js alterna .open no clique).
     // ==========================================
     const CONSULTA_GAVETA = window.matchMedia('(max-width: 1023px)');
     const modoGaveta = () => CONSULTA_GAVETA.matches;
 
-    function definirPainel(botao, aberto) {
-        const painel = document.getElementById(botao.getAttribute('aria-controls'));
-        botao.setAttribute('aria-expanded', String(aberto));
-        if (painel) painel.hidden = !aberto;
-    }
-
-    // Grupos da sidebar: cada um abre e fecha; o grupo da tela atual abre sozinho.
-    function iniciarAcordeao() {
-        document.querySelectorAll('.nav-acc-toggle').forEach(botao => {
-            botao.addEventListener('click', () => definirPainel(botao, botao.getAttribute('aria-expanded') !== 'true'));
-        });
-    }
-
-    // Abre o grupo da tela atual na sidebar.
+    // Trilha da barra superior: "Grupo / Tela". O título da tela (#current-page-title)
+    // é preenchido pelo ui.js; aqui entra o nome do grupo do menu.
     function sincronizarNavegacao(view) {
-        if (!view) return;
-        document.querySelectorAll('.nav-acc').forEach(grupo => {
-            const botao = grupo.querySelector('.nav-acc-toggle');
-            if (botao && grupo.querySelector(`.nav-item[data-view="${CSS.escape(view)}"]`)) definirPainel(botao, true);
-        });
+        const grupoEl = document.getElementById('current-page-group');
+        if (!grupoEl || !view) return;
+        const item = document.querySelector(`.sidebar-nav .nav-item[data-view="${CSS.escape(view)}"]`);
+        grupoEl.textContent = item?.closest('.nav-section')?.querySelector('.nav-group')?.textContent.trim() || '';
+    }
+
+    // Pendências ao lado do item do menu (ponto laranja + número). n = 0 esconde.
+    function definirContador(view, n) {
+        const el = document.querySelector(`.nav-count[data-nav-count="${CSS.escape(view)}"]`);
+        if (!el) return;
+        const total = Number(n) || 0;
+        el.hidden = total <= 0;
+        el.textContent = total > 99 ? '99+' : String(total);
+        const item = el.closest('.nav-item');
+        if (item) {
+            const rotulo = item.dataset.label || '';
+            item.setAttribute('aria-label', total > 0 ? `${rotulo}: ${total} pendente${total > 1 ? 's' : ''}` : rotulo);
+        }
+    }
+
+    function abrirCriar() {
+        if (ehConvidado()) return;
+        abrirPaleta('Criar');
     }
 
     function atualizarBotaoMenu() {
@@ -330,6 +336,11 @@
         }
 
         const tecla = e.key.toLowerCase();
+        if (tecla === 'c' && !esperandoG) {
+            e.preventDefault();
+            abrirCriar();
+            return;
+        }
         if (tecla === 'g') {
             esperandoG = Date.now();
             return;
@@ -367,7 +378,7 @@
         document.getElementById('btn-theme')?.addEventListener('click', alternarTema);
         document.getElementById('btn-densidade')?.addEventListener('click', alternarDensidade);
         document.getElementById('btn-palette')?.addEventListener('click', () => abrirPaleta());
-        iniciarAcordeao();
+        document.getElementById('btn-criar')?.addEventListener('click', abrirCriar);
         iniciarGaveta();
         document.addEventListener('viewChanged', (e) => sincronizarNavegacao(e.detail.view));
         // ui.js já abriu a primeira tela antes deste script registrar o ouvinte
@@ -391,5 +402,5 @@
         });
     });
 
-    window.Shell = { abrirPaleta, alternarTema, alternarDensidade };
+    window.Shell = { abrirPaleta, alternarTema, alternarDensidade, definirContador };
 })();

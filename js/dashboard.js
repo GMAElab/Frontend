@@ -35,12 +35,13 @@ document.addEventListener('DOMContentLoaded', () => {
                     btn.closest('li')?.remove();
                 }
             });
-            document.querySelectorAll('.sidebar-nav .nav-group').forEach((grp) => {
-                const text = (grp.textContent || '').trim().toLowerCase();
-                if (text === 'conhecimento') {
-                    grp.textContent = 'Acesso convidado';
+            // Só o grupo que ainda tem item (Laboratório › Equipamentos) fica, renomeado
+            document.querySelectorAll('.sidebar-nav .nav-section').forEach((secao) => {
+                const rotulo = secao.querySelector('.nav-group');
+                if (secao.querySelector('.nav-item')) {
+                    if (rotulo) rotulo.textContent = 'Acesso convidado';
                 } else {
-                    grp.remove();
+                    secao.remove();
                 }
             });
         }

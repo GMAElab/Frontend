@@ -5,8 +5,8 @@
    usados pelos componentes e pelo JS, reset e utilitários.
    ========================================== */
 :root {
-    /* Família tabular: "mono" do sistema = Inter com algarismos de largura fixa */
-    --font-mono: var(--font-sans);
+    /* Geist Mono: códigos, horários, prazos, contadores e atalhos */
+    --font-mono: var(--font-code);
     --font-serif: var(--font-sans);
 
     /* Raios — aliases legados */
@@ -21,19 +21,20 @@
     --fs-base: 14px;
     --fs-md: 15px;
     --fs-lg: 17px;
-    --fs-xl: 22px;
-    --fs-2xl: 24px;
-    --fs-kpi: 24px;
+    --fs-xl: 28px;
+    --fs-2xl: 32px;
+    --fs-kpi: 26px;
 
     /* Alturas de controles */
-    --ctrl-sm: 30px;
+    --ctrl-sm: 32px;
     --ctrl-md: 36px;
     --ctrl-lg: 40px;
 
-    /* Layout */
-    --sidebar-w: 224px;
-    --topbar-h: 64px;
-    --content-max: none;
+    /* Layout: sidebar sobre o chão + folha de conteúdo com margem de 8px */
+    --sidebar-w: 248px;
+    --topbar-h: 60px;
+    --sheet-gap: 8px;
+    --content-max: 1240px;
 
     /* Movimento */
     --ease: cubic-bezier(0.22, 1, 0.36, 1);
@@ -67,7 +68,7 @@
 
     --line: var(--border-subtle);
     --line-strong: var(--border-strong);
-    --line-focus: var(--accent-brand);
+    --line-focus: var(--focus-ring);
 
     --text: var(--text-primary);
     --text-2: var(--text-secondary);
@@ -92,10 +93,9 @@
     --danger-ink: var(--danger-text);
     --danger-tint: var(--danger-bg);
 
-    --info: var(--accent-brand);
-    --info-ink: var(--accent-brand);
-    --info-tint: var(--accent-brand-bg);
-    --info-border: var(--accent-brand-border);
+    --info: var(--info-text);
+    --info-ink: var(--info-text);
+    --info-tint: var(--info-bg);
 }
 
 :root, [data-theme="light"] { color-scheme: light; }
@@ -114,15 +114,15 @@
     --fs-base: 15px;
     --fs-md: 16px;
     --fs-lg: 18px;
-    --fs-xl: 22px;
-    --fs-2xl: 24px;
-    --fs-kpi: 28px;
+    --fs-xl: 30px;
+    --fs-2xl: 34px;
+    --fs-kpi: 30px;
 
-    --ctrl-sm: 36px;
+    --ctrl-sm: 38px;
     --ctrl-md: 42px;
     --ctrl-lg: 46px;
 
-    --sidebar-w: 240px;
+    --sidebar-w: 264px;
 }
 
 /* ==========================================
@@ -146,7 +146,6 @@ html, body {
     color: var(--text-primary);
     font-family: var(--font-sans);
     font-size: var(--fs-base);
-    font-feature-settings: "cv11", "ss01";
     line-height: 1.5;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -162,28 +161,30 @@ h1, h2, h3, h4, h5, h6 {
     text-wrap: balance;
 }
 
-h1 { font-size: var(--fs-2xl); font-weight: 700; letter-spacing: -0.02em; }
+h1 { font-size: var(--fs-xl); font-weight: 600; letter-spacing: -0.025em; }
 h2 { font-size: var(--fs-lg); }
 h3 { font-size: var(--fs-md); }
 h4 { font-size: var(--fs-base); }
 
 p { color: var(--text-secondary); }
 
+/* Links em grafite com sublinhado discreto: a cor fica livre para os estados */
 a {
     color: var(--accent-brand);
-    text-decoration: none;
+    text-decoration: underline;
+    text-decoration-color: var(--border-strong);
+    text-underline-offset: 3px;
     border-radius: 2px;
 }
 a:hover {
     color: var(--accent-brand-hover);
-    text-decoration: underline;
-    text-underline-offset: 2px;
+    text-decoration-color: currentColor;
 }
 
-/* Foco de teclado único para todo o sistema */
+/* Foco de teclado único para todo o sistema: anel laranja de sinal */
 :focus { outline: none; }
 :focus-visible {
-    outline: 2px solid var(--accent-brand);
+    outline: 2px solid var(--focus-ring);
     outline-offset: 2px;
 }
 
@@ -191,7 +192,7 @@ button, [role="button"], select, label[for], summary { touch-action: manipulatio
 
 input[type="checkbox"], input[type="radio"], input[type="range"] { accent-color: var(--accent-brand); }
 
-::selection { background: var(--accent-brand-bg); color: var(--text-primary); }
+::selection { background: var(--warning-bg); color: var(--text-primary); }
 
 button, input, select, textarea {
     font: inherit;
@@ -213,11 +214,11 @@ kbd {
     padding: 0 5px;
     font-size: 11px;
     font-weight: 500;
-    color: var(--text-secondary);
+    color: var(--text-muted);
     background: var(--bg-surface);
-    border: 1px solid var(--border-subtle);
-    border-radius: 4px;
-    box-shadow: 0 1px 0 var(--border-subtle);
+    border: 1px solid var(--border-strong);
+    border-bottom-width: 2px;
+    border-radius: 5px;
 }
 
 hr {
@@ -267,7 +268,7 @@ hr {
 .text-success   { color: var(--success-text); }
 .text-warning   { color: var(--warning-text); }
 .text-danger    { color: var(--danger-text); }
-.text-info      { color: var(--accent-brand); }
+.text-info      { color: var(--info-text); }
 
 .text-xs     { font-size: var(--fs-xs); }
 .text-small  { font-size: var(--fs-sm); }
@@ -377,7 +378,7 @@ table, time, .mono, code, kbd { font-variant-numeric: tabular-nums; }
    IMPRESSÃO
    ========================================== */
 @media print {
-    .sidebar, .top-bar, .topbar, .sidebar-backdrop, .toast-region, #toast-container, .cmdk-overlay,
+    .sidebar, .app-topbar, .mobile-bar, .sidebar-backdrop, .toast-region, #toast-container, .cmdk-overlay,
     .page-actions, .toolbar, .pagination, .row-actions, .doc-toolbar, .item-card-actions {
         display: none !important;
     }

@@ -83,8 +83,9 @@
     }
 
     // ==========================================
-    // DESTAQUE: AVISOS EM CARROSSEL (cabeçalho grafite + card branco)
-    // Cada aviso: { tag, tom, titulo, texto, view, acao }. Sem rotação automática.
+    // "PRECISA DE VOCÊ": avisos em lista, todos visíveis (sem carrossel)
+    // Cada aviso: { tag, tom, titulo, texto, view, acao }.
+    // tom: warning (atenção) · danger (atrasado) · brand (aguarda você) · ok (em dia)
     // ==========================================
     function plural(n, um, varios) { return `${n} ${n === 1 ? um : varios}`; }
 
@@ -146,67 +147,77 @@
         return avisos;
     }
 
-    function renderDestaque(avisos) {
-        const total = avisos.length;
-        const slides = avisos.map((a, i) => `
-            <div class="hero-slide" id="hero-slide-${i}" role="group" aria-roledescription="aviso" aria-label="${i + 1} de ${total}"
-                 data-tag="${esc(a.tag)}" data-tom="${a.tom}" ${i ? 'hidden' : ''}>
-                <div class="hero-card">
-                    <h2>${a.titulo}</h2>
-                    <p>${a.texto}</p>
-                    <button type="button" class="btn btn-primary" onclick="UI.switchView('${a.view}')">${a.acao}</button>
-                </div>
-            </div>`).join('');
+    // Quantos avisos pedem ação (o "em dia" não conta)
+    const avisosPendentes = (avisos) => avisos.filter(a => a.tom !== 'ok').length;
 
-        const pontos = total > 1 ? `
-            <div class="hero-dots" role="group" aria-label="Escolher aviso">
-                ${avisos.map((a, i) => `<button type="button" class="hero-dot" data-hero-ir="${i}" aria-controls="hero-slide-${i}" aria-label="Aviso ${i + 1} de ${total}: ${esc(a.tag)}"${i === 0 ? ' aria-current="true"' : ''}></button>`).join('')}
-            </div>` : '';
+    function renderPrecisaDeVoce(avisos) {
+        const pendentes = avisosPendentes(avisos);
+        const linhas = avisos.map(a => `
+            <li class="attn-row">
+                <span class="attn-dot is-${a.tom}" aria-hidden="true"></span>
+                <div class="attn-body">
+                    <span class="attn-title">${a.titulo}</span>
+                    <span class="attn-text">${a.texto}</span>
+                    <span class="attn-tag">${esc(a.tag)}</span>
+                </div>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="UI.switchView('${a.view}')">
+                    ${a.acao}${window.Icon ? window.Icon('arrow-right', { size: 14 }) : ''}
+                </button>
+            </li>`).join('');
 
         return `
-            <section class="hero fade-in" aria-roledescription="carrossel" aria-label="Avisos" data-hero>
-                <div class="hero-stage">
-                    <div class="hero-meta">
-                        <span class="hero-tag is-${avisos[0].tom}" data-hero-tag>${esc(avisos[0].tag)}</span>
-                        ${total > 1 ? `<span class="hero-count" data-hero-count aria-hidden="true">1 / ${total}</span>` : ''}
-                    </div>
-                    ${slides}
+            <section class="section" aria-labelledby="h-precisa">
+                <div class="section-head">
+                    <h2 id="h-precisa">${pendentes ? 'Precisa de você' : 'Tudo em dia'}</h2>
+                    ${pendentes ? `<span class="count-pill">${pendentes}</span>` : ''}
                 </div>
-                ${pontos}
+                <ul class="attn-list">${linhas}</ul>
             </section>`;
     }
 
-    function ligarDestaque(raiz) {
-        const hero = raiz.querySelector('[data-hero]');
-        if (!hero) return;
-        const slides = Array.from(hero.querySelectorAll('.hero-slide'));
-        const pontos = Array.from(hero.querySelectorAll('.hero-dot'));
-        let atual = 0;
+    // Cabeçalho: saudação pelo horário + quantos itens pedem ação
+    function saudacao() {
+        const h = new Date().getHours();
+        return h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite';
+    }
 
-        const mostrar = (i, focar) => {
-            atual = (i + slides.length) % slides.length;
-            slides.forEach((s, j) => { s.hidden = j !== atual; });
-            pontos.forEach((p, j) => {
-                if (j === atual) p.setAttribute('aria-current', 'true');
-                else p.removeAttribute('aria-current');
-            });
-            const tag = hero.querySelector('[data-hero-tag]');
-            if (tag) {
-                tag.textContent = slides[atual].dataset.tag;
-                tag.className = `hero-tag is-${slides[atual].dataset.tom}`;
-            }
-            const contador = hero.querySelector('[data-hero-count]');
-            if (contador) contador.textContent = `${atual + 1} / ${slides.length}`;
-            if (focar) pontos[atual]?.focus();
-        };
+    function primeiroNome() {
+        try {
+            const nome = JSON.parse(localStorage.getItem('user_data') || '{}').nome || '';
+            return String(nome).trim().split(/\s+/)[0] || '';
+        } catch (e) { return ''; }
+    }
 
-        pontos.forEach(p => p.addEventListener('click', () => mostrar(Number(p.dataset.heroIr))));
-        hero.addEventListener('keydown', (e) => {
-            if (slides.length < 2 || (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft')) return;
-            if (!e.target.closest('.hero-dots')) return;
-            e.preventDefault();
-            mostrar(atual + (e.key === 'ArrowRight' ? 1 : -1), true);
-        });
+    function atualizarLede(pendentes, ehAdmin) {
+        const lede = document.querySelector('#dynamic-content .page-head .lede');
+        if (!lede) return;
+        if (ehAdmin) lede.textContent = 'Visão da equipe, dos prazos do PTA e das entregas do laboratório.';
+        else if (pendentes) lede.textContent = `${pendentes === 1 ? 'Um item precisa' : `${pendentes} itens precisam`} de você. O restante está em dia.`;
+        else lede.textContent = 'Nada pendente com você. Bom trabalho.';
+    }
+
+    // Pendências ao lado dos itens do menu lateral
+    function atualizarContadores(resumo) {
+        const contar = window.Shell?.definirContador;
+        if (!contar) return;
+        if (resumo.gestor) {
+            contar('tarefas', resumo.equipe?.tarefas?.atrasadas || 0);
+            contar('pta', resumo.equipe?.relatos?.aguardando_avaliacao || 0);
+        } else {
+            const eu = resumo.eu || {};
+            contar('tarefas', eu.atrasadas || 0);
+            contar('pta', (eu.relata_no_mes && !eu.relato_do_mes_enviado ? 1 : 0) + (eu.relatos_devolvidos || 0));
+        }
+    }
+
+    function rodape() {
+        const hora = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+        const mod = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent) ? '⌘' : 'Ctrl';
+        return `
+            <footer class="home-foot">
+                <span class="home-sync">Atualizado às <span class="mono">${hora}</span></span>
+                <span class="home-keys"><kbd>${mod}</kbd><kbd>K</kbd> busca qualquer seção · <kbd>C</kbd> cria um registro</span>
+            </footer>`;
     }
 
     // ==========================================
@@ -419,7 +430,7 @@
         const proxima = eu.proximas && eu.proximas.length ? formatarPrazo(eu.proximas[0].prazo) : 'Nenhuma';
 
         return `
-            ${renderDestaque(avisosDoColaborador(eu))}
+            ${renderPrecisaDeVoce(avisosDoColaborador(eu))}
             ${painelResumo('Resumo das minhas tarefas', `
                 ${cartao(eu.abertas, 'em aberto', '', 'clipboard', '')}
                 ${cartao(eu.atrasadas, 'atrasadas', 'text-danger', 'alert-triangle', 'tone-danger')}
@@ -529,11 +540,11 @@
             ? listaDeTarefas(visiveis, true)
             : window.UI.emptyState({ title: 'Nada pendente', description: 'Nenhuma tarefa atrasada ou aguardando revisão.' });
 
-        // Admin não vê o carrossel de avisos nem o painel de indicadores
+        // Admin não vê a lista de avisos nem o painel de indicadores
         const ehAdmin = resumo.papel === 'admin';
 
         return `
-            ${ehAdmin ? '' : renderDestaque(avisosDoGestor(resumo))}
+            ${ehAdmin ? '' : renderPrecisaDeVoce(avisosDoGestor(resumo))}
             ${ehAdmin ? '' : painelResumo('Resumo da equipe', `
                 ${cartao(t.atrasadas, 'atrasadas', 'text-danger', 'alert-triangle', 'tone-danger')}
                 ${cartao(t.em_revisao, 'aguardando revisão', 'text-primary', 'check-circle', '')}
@@ -595,12 +606,18 @@
                 ? [...(resumo.equipe.atencao || []), ...(resumo.eu.proximas || [])]
                 : (resumo.eu.proximas || []);
 
-            alvo.innerHTML = montarGrade(principal);
-            ligarDestaque(alvo);
+            const ehAdmin = resumo.gestor && resumo.papel === 'admin';
+            const avisos = ehAdmin ? [] : (resumo.gestor ? avisosDoGestor(resumo) : avisosDoColaborador(resumo.eu));
+
+            alvo.innerHTML = montarGrade(principal) + rodape();
             ligarAgenda(alvo, entregas);
+            atualizarLede(avisosPendentes(avisos), ehAdmin);
+            atualizarContadores(resumo);
         } catch (erro) {
             if (document.getElementById('painel-inicio')) {
                 alvo.innerHTML = window.UI.errorState('Não foi possível carregar o painel.');
+                const lede = document.querySelector('#dynamic-content .page-head .lede');
+                if (lede) lede.textContent = 'Não conseguimos carregar seus avisos agora.';
             }
         }
     }
@@ -612,13 +629,23 @@
         if (e.detail.view !== 'inicio') return;
         const conteudo = document.getElementById('dynamic-content');
 
+        const hoje = new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date());
+        const nome = primeiroNome();
+        const ehConvidado = document.body.dataset.guest === 'true';
+
         conteudo.innerHTML = `
             <header class="page-head fade-in">
                 <div>
-                    <p class="eyebrow">painel do laboratório</p>
-                    <h1>Visão geral</h1>
-                    <p class="lede">Avisos, indicadores e entregas de pesquisa, procedimentos e tarefas do laboratório GMAE / LEQM.</p>
+                    <p class="eyebrow">${esc(hoje.charAt(0).toUpperCase() + hoje.slice(1))}</p>
+                    <h1>${saudacao()}${nome ? `, ${esc(nome)}` : ''}</h1>
+                    <p class="lede">Carregando o que precisa de você…</p>
                 </div>
+                ${ehConvidado ? '' : `
+                <div class="home-actions">
+                    <button type="button" class="btn btn-secondary" onclick="UI.switchView('equipments')">Agendar equipamento</button>
+                    <button type="button" class="btn btn-secondary" onclick="UI.switchView('pta')">Registrar PTA</button>
+                    <button type="button" class="btn btn-secondary" onclick="UI.switchView('tarefas')">Ver tarefas</button>
+                </div>`}
             </header>
             <div id="painel-inicio">${window.UI.loading('Carregando o painel')}</div>`;
 
