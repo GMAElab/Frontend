@@ -91,14 +91,14 @@
     function avisosDoColaborador(eu) {
         const avisos = [];
         if (eu.relata_no_mes && !eu.relato_do_mes_enviado) {
-            avisos.push({ tag: 'Relato mensal', tom: 'warning', titulo: `Registre seu relato de ${esc(eu.mes_nome)}`,
-                texto: 'Seu relato do planejamento mensal ainda não foi enviado. Informe o avanço de cada tópico de pesquisa.',
-                view: 'pta', acao: 'Registrar relato' });
+            avisos.push({ tag: 'Relato mensal', tom: 'warning', titulo: `Registre seu PTA de ${esc(eu.mes_nome)}`,
+                texto: 'Seu PTA ainda não foi enviado. Informe o avanço de cada tópico de pesquisa.',
+                view: 'pta', acao: 'Registrar PTA' });
         }
         if (eu.relatos_devolvidos > 0) {
-            avisos.push({ tag: 'Relato mensal', tom: 'danger', titulo: `${plural(eu.relatos_devolvidos, 'relato devolvido', 'relatos devolvidos')} para ajuste`,
+            avisos.push({ tag: 'PTA mensal', tom: 'danger', titulo: `${plural(eu.relatos_devolvidos, 'PTA devolvido', 'PTAs devolvidos')} para ajuste`,
                 texto: 'A coordenação pediu ajustes no seu planejamento mensal. Veja o motivo e reenvie.',
-                view: 'pta', acao: 'Corrigir relato' });
+                view: 'pta', acao: 'Corrigir PTA' });
         }
         if (eu.atrasadas > 0) {
             avisos.push({ tag: 'Tarefas', tom: 'danger', titulo: `Você tem ${plural(eu.atrasadas, 'tarefa atrasada', 'tarefas atrasadas')}`,
@@ -124,9 +124,9 @@
                 view: 'admin', acao: 'Abrir administração' });
         }
         if (relatos.aguardando_avaliacao > 0) {
-            avisos.push({ tag: 'Relatos', tom: 'brand', titulo: `${plural(relatos.aguardando_avaliacao, 'relato aguarda', 'relatos aguardam')} sua avaliação`,
-                texto: `Relatos do planejamento mensal de ${esc(relatos.mes_nome)} enviados pela equipe.`,
-                view: 'pta', acao: 'Avaliar relatos' });
+            avisos.push({ tag: 'PTAs', tom: 'brand', titulo: `${plural(relatos.aguardando_avaliacao, 'PTA aguarda', 'PTAs aguardam')} sua avaliação`,
+                texto: `PTA de ${esc(relatos.mes_nome)} enviados pela equipe.`,
+                view: 'pta', acao: 'Avaliar PTAs' });
         }
         if (resumo.papel === 'admin' && ptaAnual && ptaAnual.atrasados_qtd > 0) {
             avisos.push({ tag: 'PTA anual', tom: 'danger', titulo: `${plural(ptaAnual.atrasados_qtd, 'tópico', 'tópicos')} do planejamento anual com prazo vencido`,
@@ -140,7 +140,7 @@
         }
         if (!avisos.length) {
             avisos.push({ tag: 'Em dia', tom: 'ok', titulo: 'Equipe em dia',
-                texto: 'Nenhum pedido de cadastro, relato ou tarefa atrasada aguardando você.',
+                texto: 'Nenhum pedido de cadastro, PTA ou tarefa atrasada aguardando você.',
                 view: 'tarefas', acao: 'Abrir tarefas' });
         }
         return avisos;
@@ -425,7 +425,7 @@
                 ${cartao(eu.atrasadas, 'atrasadas', 'text-danger', 'alert-triangle', 'tone-danger')}
                 ${cartao(eu.vencem_em_breve, 'vencem em 7 dias', 'text-warning', 'clock', 'tone-warning')}
                 ${cartao(eu.em_revisao, 'em revisão', 'text-primary', 'check-circle', '')}`, [
-                eu.mes_nome && [`Relato de ${esc(eu.mes_nome)}`, statusRelato],
+                eu.mes_nome && [`PTA de ${esc(eu.mes_nome)}`, statusRelato],
                 ['Próxima entrega', proxima],
             ])}
             ${secao('Minhas tarefas', '', tarefas)}`;
@@ -509,7 +509,7 @@
                             <th>Abertas</th>
                             <th>Atrasadas</th>
                             <th>No prazo</th>
-                            <th>Relato PTA</th>
+                            <th>PTA</th>
                         </tr>
                     </thead>
                     <tbody>${linhas}</tbody>
@@ -539,13 +539,13 @@
                 ${cartao(t.em_revisao, 'aguardando revisão', 'text-primary', 'check-circle', '')}
                 ${cartao(t.vencem_em_breve, 'vencem em 7 dias', 'text-warning', 'clock', 'tone-warning')}
                 ${cartao(t.abertas, 'em aberto', '', 'clipboard', '')}`, [
-                [`Relatos de ${esc(relatos.mes_nome)}`, `${relatos.enviaram} de ${relatos.esperados}`],
+                [`PTAs de ${esc(relatos.mes_nome)}`, `${relatos.enviaram} de ${relatos.esperados}`],
                 ['Pessoas acompanhadas', String(pessoasRelevantes(equipe.pessoas).length)],
                 typeof resumo.cadastros_pendentes === 'number' && ['Cadastros pendentes', String(resumo.cadastros_pendentes)],
                 equipe.janela_dias && ['Janela de pontualidade', `${equipe.janela_dias} dias`],
             ])}
             ${secao('Precisa de atenção', restante > 0 ? `mais ${restante} em tarefas` : '', atencao)}
-            ${secao('Equipe', `relatos de ${esc(relatos.mes_nome)}: ${relatos.enviaram} de ${relatos.esperados}`, renderTabelaDePessoas(equipe))}
+            ${secao('Equipe', `PTAs de ${esc(relatos.mes_nome)}: ${relatos.enviaram} de ${relatos.esperados}`, renderTabelaDePessoas(equipe))}
             ${renderPainelPrazosPTA(resumo)}`;
     }
 
