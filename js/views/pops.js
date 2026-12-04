@@ -396,13 +396,13 @@ function loadPopsTable() {
 // ==========================================
 function formatPopSection(title, content) {
     return `<div class="pop-sec" style="margin-bottom: 15px; width: 100%; max-width: 100%;">
-                <h4 style="margin: 0 0 5px 0; font-size: 12pt; font-weight: bold; color: #000;">${window.escapeHTML(title)}</h4>
-                <div style="margin: 0; white-space: pre-wrap; word-wrap: break-word; text-align: justify; color: #000; font-size: 11pt;">${content ? window.escapeHTML(content) : 'Não informado.'}</div>
+                <h4 style="margin: 0 0 5px 0; font-size: 12pt; font-weight: bold; color: inherit;">${window.escapeHTML(title)}</h4>
+                <div style="margin: 0; white-space: pre-wrap; word-wrap: break-word; text-align: justify; color: inherit; font-size: 11pt;">${content ? window.escapeHTML(content) : 'Não informado.'}</div>
             </div>`;
 }
 
 function renderHistoricoDeRevisoes(pop, dados, revisoes, revisaoAberta) {
-    const celula = 'border: 1px solid #000; padding: 8px;';
+    const celula = 'border: 1px solid var(--border-strong); padding: 8px; color: inherit;';
     const dataDe = (iso) => iso ? new Date(iso.endsWith('Z') ? iso : iso + 'Z').toLocaleDateString('pt-BR') : '';
 
     const linhas = revisoes.length
@@ -432,10 +432,10 @@ function renderHistoricoDeRevisoes(pop, dados, revisoes, revisaoAberta) {
 
     return `
         <div class="pop-sec" style="margin-top: 25px; width: 100%; max-width: 100%; overflow-x: auto;">
-            <h4 style="margin: 0 0 10px 0; font-size: 12pt; font-weight: bold; color: #000;">11. Histórico de Revisões</h4>
-            <table style="width: 100%; border-collapse: collapse; font-size: 11pt; border: 1px solid #000; text-align: left;">
+            <h4 style="margin: 0 0 10px 0; font-size: 12pt; font-weight: bold; color: inherit;">11. Histórico de Revisões</h4>
+            <table style="width: 100%; border-collapse: collapse; font-size: 11pt; border: 1px solid var(--border-strong); text-align: left;">
                 <thead>
-                    <tr style="background: #f9f9f9;">
+                    <tr style="background: var(--bg-subtle);">
                         <th style="${celula}">Data</th>
                         <th style="${celula}">Versão</th>
                         <th style="${celula}">Descrição das Alterações</th>
@@ -458,9 +458,9 @@ function renderPopDocxTemplate(pop, dados, revisoes = [], revisaoAberta = null) 
     };
 
     return `
-        <div style="font-family: Arial, sans-serif; color: #000; width: 100%; max-width: 100%; box-sizing: border-box; overflow-x: hidden;">
+        <div style="font-family: Arial, sans-serif; color: var(--text-primary); width: 100%; max-width: 100%; box-sizing: border-box; overflow-x: hidden;">
 
-            <h2 style="text-align: center; font-size: 16pt; margin-bottom: 20px; color: #000; font-weight: bold;">Prévia do Procedimento Operacional Padrão (POP)</h2>
+            <h2 style="text-align: center; font-size: 16pt; margin-bottom: 20px; color: inherit; font-weight: bold;">Prévia do Procedimento Operacional Padrão (POP)</h2>
 
             <div style="margin-bottom: 25px; line-height: 1.6; font-size: 11pt; word-wrap: break-word;">
                 <strong>Título do Procedimento:</strong> ${renderField(pop.titulo)}<br>
@@ -483,17 +483,17 @@ function renderPopDocxTemplate(pop, dados, revisoes = [], revisaoAberta = null) 
 
             ${pop.imagem_url ? `
             <div class="pop-sec" style="margin-bottom: 15px; width: 100%; max-width: 100%;">
-                <h4 style="margin: 0 0 5px 0; font-size: 12pt; font-weight: bold; color: #000;">Imagens</h4>
+                <h4 style="margin: 0 0 5px 0; font-size: 12pt; font-weight: bold; color: inherit;">Imagens</h4>
                 <div style="margin: 0; text-align: center;">
-                    <img src="${window.escapeHTML(pop.imagem_url)}" style="max-width: 400px; border: 1px solid #000;" />
+                    <img src="${window.escapeHTML(pop.imagem_url)}" style="max-width: min(400px, 100%); border: 1px solid var(--border-strong);" />
                 </div>
             </div>` : ''}
 
             <div class="pop-sec" style="margin-bottom: 15px; width: 100%; max-width: 100%;">
-                <h4 style="margin: 0 0 5px 0; font-size: 12pt; font-weight: bold; color: #000;">10. Anexos</h4>
-                <div style="margin: 0; font-size: 11pt; color: #000;">
+                <h4 style="margin: 0 0 5px 0; font-size: 12pt; font-weight: bold; color: inherit;">10. Anexos</h4>
+                <div style="margin: 0; font-size: 11pt; color: inherit;">
                     ${dados.anexo_dados
-                        ? `<a href="${window.escapeHTML(dados.anexo_dados.startsWith('http') ? dados.anexo_dados : window.API_URL + dados.anexo_dados)}" target="_blank" style="display: inline-block; padding: 8px 15px; background: #333; color: white; text-decoration: none; border-radius: 4px; font-weight: bold; font-family: Arial;">Baixar Anexo Oficial</a>`
+                        ? `<a href="${window.escapeHTML(dados.anexo_dados.startsWith('http') ? dados.anexo_dados : window.API_URL + dados.anexo_dados)}" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">Baixar Anexo Oficial</a>`
                         : 'Não informado.'}
                 </div>
             </div>
