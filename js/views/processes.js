@@ -1,27 +1,3 @@
-// ==========================================
-// 1. CONSTRUÇÃO DA TELA DE PROCESSOS
-// ==========================================
-document.addEventListener('viewChanged', (e) => {
-    if (e.detail.view !== 'processes') return;
-    const conteudo = document.getElementById('dynamic-content');
-
-    conteudo.innerHTML = `
-        <header class="page-head fade-in">
-            <div>
-                <p class="eyebrow">pesquisa e desenvolvimento</p>
-                <h1>Processos</h1>
-                <p class="lede">Mapeamento, acompanhamento e histórico de cada processo, com as pessoas e os equipamentos envolvidos.</p>
-            </div>
-            <div class="page-actions">
-                <button class="btn btn-primary" onclick="window.openProcessModal()">${window.Icon ? window.Icon('plus', { size: 14 }) : ''} Novo processo</button>
-            </div>
-        </header>
-        <div id="processes-container" class="fade-in"></div>
-    `;
-
-    loadProcessesTable();
-});
-
 const STATUS_DE_PROCESSO = [
     { valor: 'rascunho', rotulo: 'Rascunho' },
     { valor: 'em_andamento', rotulo: 'Em andamento' },

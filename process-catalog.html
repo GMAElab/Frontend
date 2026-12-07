@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Processos · SGCI LEQM</title>
+  <script>try { var tema = localStorage.getItem('sgci-theme-v3'); if (tema === 'light' || tema === 'dark') document.documentElement.dataset.theme = tema; } catch (e) {}</script>
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="css/process-catalog.css">
+</head>
+<body>
+
+<div class="app-shell" id="app-shell">
+  <div class="app" id="app">
+    <header class="topbar">
+      <div class="topbar-context">
+        <span class="crumb">GESTÃO DO CONHECIMENTO</span>
+        <span class="crumb-sep">/</span>
+        <span class="crumb-current">PROCESSOS</span>
+      </div>
+      <span class="topbar-note" role="status" aria-live="polite">
+        <span class="online-dot is-offline" aria-hidden="true"></span>Aguardando sincronização
+      </span>
+    </header>
+
+    <section class="page-head wrap">
+      <div class="page-intro">
+        <span class="eyebrow">BASE DE CONHECIMENTO · LEQM</span>
+        <div class="page-title">
+          <h1>Processos laboratoriais</h1>
+          <span class="page-count mono" id="page-count"></span>
+        </div>
+        <p>Encontre protocolos, acompanhe etapas e organize rotas de trabalho.</p>
+      </div>
+      <div class="page-actions">
+        <div class="search">
+          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="4.75" stroke="currentColor" stroke-width="1.5"/><path d="M10.5 10.5 14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          <input id="search-input" class="input" type="search" autocomplete="off"
+                 placeholder="Buscar processo, etapa, responsável…" aria-label="Buscar processos">
+          <kbd>/</kbd>
+        </div>
+        <details class="export-menu">
+          <summary class="btn btn-secondary" aria-label="Exportar processos">
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 3v9m0 0 3-3m-3 3L7 9M4 13v3h12v-3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Exportar
+          </summary>
+          <div class="export-options" aria-label="Formatos de exportação">
+            <button type="button" id="export-csv-option" data-action="export-csv"></button>
+            <button type="button" id="print-board-option" data-action="print-board"></button>
+            <button type="button" id="export-flowchart-option" data-action="export-flowchart"></button>
+            <button type="button" id="export-svg-option" data-action="export-svg"></button>
+            <button type="button" id="export-selected-json-option" data-action="export-selected-json"></button>
+            <button type="button" data-action="export-json">Backup completo JSON</button>
+          </div>
+        </details>
+        <button type="button" class="btn btn-primary" data-action="new-process">
+          <span aria-hidden="true">+</span> Novo processo
+        </button>
+      </div>
+    </section>
+
+    <main class="workspace-content wrap">
+      <section class="filter-panel" aria-label="Opções do acervo">
+        <div class="filter-panel-tools">
+          <label class="filter-status" for="status-select">
+            <span class="filter-panel-label">Maturidade</span>
+            <select id="status-select" aria-label="Filtrar por maturidade"></select>
+          </label>
+          <div id="tag-tools"></div>
+          <button type="button" class="btn btn-secondary btn-sm" data-action="refresh-data">Atualizar dados</button>
+        </div>
+      </section>
+      <div class="overview-stats" id="overview-stats" role="group" aria-label="Resumo do acervo"></div>
+
+      <section class="catalog" aria-label="Catálogo de processos">
+        <div class="catalog-head">
+          <div>
+            <span class="eyebrow">NAVEGAÇÃO DO ACERVO</span>
+            <h2>Catálogo de processos</h2>
+          </div>
+          <div class="result-bar" id="result-bar"></div>
+        </div>
+        <div class="selection-bar" id="selection-bar" role="region" aria-label="Seleção de processos" aria-live="polite"></div>
+        <div id="process-board" class="board" aria-live="polite"></div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div id="print-export" aria-hidden="true"></div>
+
+<!-- ============================ Drawer de detalhe ============================ -->
+<div class="drawer-overlay" id="drawer-overlay" data-action="close-drawer"></div>
+<aside class="drawer" id="process-drawer" role="region" aria-label="Detalhe do processo" aria-hidden="true">
+  <div class="drawer-content" id="drawer-content"></div>
+</aside>
+
+<!-- ============================ Modal: novo processo (compacto) ============================ -->
+<dialog class="modal" id="process-modal" aria-label="Novo processo">
+  <form id="process-form" data-form="process-form" novalidate>
+    <header class="modal-head">
+      <span class="modal-kicker mono" id="f-code-preview">Novo processo</span>
+      <button type="button" class="icon-btn" data-action="close-modal" aria-label="Fechar">×</button>
+    </header>
+
+    <div class="modal-body">
+      <!-- Título + resultado: estilo "documento", sem caixas -->
+      <div class="field">
+        <input id="f-titulo" name="titulo" class="input-title" type="text" placeholder="Título do processo" autocomplete="off" aria-label="Título do processo">
+        <p class="field-error" id="err-titulo" hidden></p>
+        <textarea id="f-resultado" name="resumo_resultado" class="input-quiet" rows="2"
+                  placeholder="Resultado esperado — o que este processo entrega e com que critério de qualidade" aria-label="Resultado esperado"></textarea>
+      </div>
+
+      <!-- Propriedades em uma linha -->
+      <div class="prop-grid">
+        <label class="prop-field">
+          <span class="prop-label">Etapa</span>
+          <select id="f-etapa" name="etapa" class="input"></select>
+        </label>
+        <label class="prop-field">
+          <span class="prop-label">Status</span>
+          <select id="f-status" name="status" class="input"></select>
+        </label>
+      </div>
+
+      <!-- Linhas de pesquisa: tags dinâmicas OU "Todas as linhas" -->
+      <div class="field">
+        <div class="field-label-row">
+          <span class="prop-label" id="f-materiais-label">Linhas de pesquisa</span>
+          <label class="switch">
+            <input type="checkbox" id="f-todas" name="todas_linhas">
+            <span class="switch-ui" aria-hidden="true"></span>
+            Todas as linhas
+          </label>
+        </div>
+        <div class="taginput" id="f-materiais" aria-labelledby="f-materiais-label"></div>
+        <p class="scope-note" id="f-todas-note" hidden>Vale para todas as linhas, inclusive as criadas depois.</p>
+        <p class="field-error" id="err-materiais" hidden></p>
+      </div>
+
+      <!-- Passos estruturados, ordenáveis e com duração estimada opcional -->
+      <div class="field">
+        <div class="field-label-row">
+          <span class="prop-label">Passos do processo</span>
+          <span class="hint">opcional · ordene os passos com as setas</span>
+        </div>
+        <div id="f-passos-list" class="steps-editor"></div>
+        <button type="button" class="btn btn-secondary btn-sm step-add" data-action="add-form-step">+ Adicionar passo</button>
+      </div>
+
+      <!-- Campos secundários recolhidos -->
+      <details class="more">
+        <summary>Mais detalhes <span class="hint">responsável · tempo · equipamentos gerais</span></summary>
+        <div class="more-body">
+          <div class="prop-grid">
+            <label class="prop-field">
+              <span class="prop-label">Responsável</span>
+              <input id="f-resp" name="responsavel" class="input" type="text" placeholder="Ex.: R. Lima" autocomplete="off">
+            </label>
+            <label class="prop-field">
+              <span class="prop-label">Tempo estimado</span>
+              <input id="f-tempo" name="tempo_estimado" class="input mono" type="text" placeholder="Ex.: 2 h 30 min" autocomplete="off">
+            </label>
+          </div>
+          <div class="field">
+            <span class="prop-label" id="f-equip-label">Equipamentos gerais vinculados</span>
+            <div class="taginput" id="f-equip" aria-labelledby="f-equip-label"></div>
+            <span class="hint">Referência geral do processo. O equipamento obrigatório de cada passo é definido no respectivo cartão.</span>
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <footer class="modal-foot">
+      <span class="hint"><kbd>Ctrl</kbd> + <kbd>Enter</kbd> para criar</span>
+      <div>
+        <button type="button" class="btn btn-ghost" data-action="close-modal">Cancelar</button>
+        <button type="submit" class="btn btn-primary">Criar processo</button>
+      </div>
+    </footer>
+  </form>
+</dialog>
+
+<dialog class="modal flowchart-modal" id="flowchart-modal" aria-label="Exportar fluxograma">
+  <header class="modal-head">
+    <span class="modal-kicker mono">Exportação · Fluxograma</span>
+    <button type="button" class="icon-btn" data-action="close-flowchart-modal" aria-label="Fechar">×</button>
+  </header>
+  <div class="modal-body">
+    <label class="prop-field">
+      <span class="prop-label">Processo</span>
+      <select id="flowchart-process-select" class="input" aria-label="Processo do fluxograma"></select>
+    </label>
+    <div class="field">
+      <div class="field-label-row">
+        <span class="prop-label">Decisões do fluxograma</span>
+        <span class="hint">temporárias · não alteram o processo salvo</span>
+      </div>
+      <div id="flowchart-decisions" class="flowchart-decisions"></div>
+      <button type="button" class="btn btn-secondary btn-sm step-add" data-action="add-flow-decision">+ Adicionar decisão</button>
+      <p class="hint">Digite o número de qualquer passo ou “fim” em cada saída. Apontar para um passo anterior cria um ciclo de retrabalho; defina um critério para avançar. O SVG documenta o fluxo, mas não executa as etapas.</p>
+      <p class="field-error" id="flowchart-error" role="alert" hidden></p>
+    </div>
+  </div>
+  <footer class="modal-foot">
+    <span class="hint">O SVG apresenta a rota e, ao final, o histórico completo de tentativas, observações e desvios.</span>
+    <div>
+      <button type="button" class="btn btn-ghost" data-action="close-flowchart-modal">Cancelar</button>
+      <button type="button" class="btn btn-primary" data-action="download-flowchart">Exportar SVG</button>
+    </div>
+  </footer>
+</dialog>
+
+<dialog class="modal run-modal" id="run-modal" aria-label="Execução guiada">
+  <div id="run-content" aria-live="polite"></div>
+</dialog>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="js/api.js"></script>
+<script src="js/process-catalog.js"></script>
+</body>
+</html>
