@@ -1,15 +1,9 @@
 .process-catalog-frame {
     display: block;
     width: 100%;
-    height: calc(100vh - var(--topbar-h));
-    min-height: 640px;
+    height: calc(100vh - 160px);
+    height: calc(100dvh - 160px);
+    min-height: 0;
     border: 0;
     background: var(--bg-canvas);
-}
-
-@media (max-width: 720px) {
-    .process-catalog-frame {
-        height: calc(100vh - 56px);
-        min-height: 560px;
-    }
 }

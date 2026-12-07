@@ -127,14 +127,17 @@ function setConnectionLabel(message, failed = false) {
 function syncThemeFromParent() {
   try {
     const parentDocument = window.parent.document;
-    const applyTheme = () => {
+    const applyAppearance = () => {
       const theme = parentDocument.documentElement.dataset.theme;
       if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+      const density = parentDocument.documentElement.dataset.densidade;
+      if (density === 'bancada') document.documentElement.dataset.densidade = density;
+      else delete document.documentElement.dataset.densidade;
     };
-    applyTheme();
-    new MutationObserver(applyTheme).observe(parentDocument.documentElement, {
+    applyAppearance();
+    new MutationObserver(applyAppearance).observe(parentDocument.documentElement, {
       attributes: true,
-      attributeFilter: ['data-theme'],
+      attributeFilter: ['data-theme', 'data-densidade'],
     });
   } catch (error) {
     // The catalog can also be opened as a standalone page on a different origin.
