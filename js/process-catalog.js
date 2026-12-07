@@ -422,17 +422,29 @@ async function initializeCatalog() {
   try {
     remoteSnapshots = new Map();
     await loadRemoteCatalog();
-    catalogReady = true;
-    renderAll();
-    setConnectionLabel('Sincronizado com a API');
-    return true;
   } catch (error) {
-    catalogReady = false;
     console.error('[Processos] Falha ao carregar o catálogo:', error);
-    els.board.innerHTML = `<div class="empty-state"><h3>Não foi possível carregar os processos</h3><p>${esc(error.message)}. Verifique a conexão e tente atualizar.</p></div>`;
+    if (els.board) {
+      els.board.innerHTML = `<div class="empty-state"><h3>Não foi possível carregar os processos</h3><p>${esc(error.message)}. Verifique a conexão e tente atualizar.</p></div>`;
+    }
     setConnectionLabel('API indisponível', true);
     return false;
   }
+
+  catalogReady = true;
+  try {
+    renderAll();
+  } catch (error) {
+    catalogReady = false;
+    console.error('[Processos] Falha ao renderizar o catálogo:', error);
+    if (els.board) {
+      els.board.innerHTML = '<div class="empty-state"><h3>Não foi possível exibir os processos</h3><p>Os dados foram carregados, mas houve um erro ao montar a tela. Consulte o console para mais detalhes.</p></div>';
+    }
+    setConnectionLabel('Falha ao exibir o catálogo', true);
+    return false;
+  }
+  setConnectionLabel('Sincronizado com a API');
+  return true;
 }
 
 /**
@@ -542,6 +554,8 @@ function statusBadge(value) {
 }
 
 function renderTagTools() {
+  if (!els.tagTools) return;
+
   els.tagTools.innerHTML = ui.creatingTag
     ? `<form class="tag-create" data-form="create-tag">
          <input class="input" name="tag" data-role="new-tag-input" placeholder="Nome da linha (Enter para criar)" autocomplete="off" aria-label="Nome da nova linha ou tag">
@@ -570,6 +584,8 @@ function renderOverviewStats() {
 
 /** Filtro de maturidade com contagens que respeitam a busca. */
 function renderStatusFilter() {
+  if (!els.statusSelect) return;
+
   const base = db.processos.filter(matchQuery);
   const options = [{ value: ALL, label: 'Todos' }, ...STATUS.map(s => ({ value: s.value, label: s.value }))];
   els.statusSelect.innerHTML = options.map(o => {
