@@ -12,25 +12,13 @@
 
 <div class="app-shell" id="app-shell">
   <div class="app" id="app">
-    <header class="topbar">
-      <div class="topbar-context">
-        <span class="crumb">GESTÃO DO CONHECIMENTO</span>
-        <span class="crumb-sep">/</span>
-        <span class="crumb-current">PROCESSOS</span>
-      </div>
-      <span class="topbar-note" role="status" aria-live="polite">
-        <span class="online-dot is-offline" aria-hidden="true"></span>Aguardando sincronização
-      </span>
-    </header>
 
     <section class="page-head wrap">
       <div class="page-intro">
-        <span class="eyebrow">BASE DE CONHECIMENTO · LEQM</span>
         <div class="page-title">
-          <h1>Processos laboratoriais</h1>
+          <h1>Processos</h1>
           <span class="page-count mono" id="page-count"></span>
         </div>
-        <p>Encontre protocolos, acompanhe etapas e organize rotas de trabalho.</p>
       </div>
       <div class="page-actions">
         <div class="search">
@@ -60,23 +48,12 @@
     </section>
 
     <main class="workspace-content wrap">
-      <section class="filter-panel" aria-label="Opções do acervo">
-        <div class="filter-panel-tools">
-          <label class="filter-status" for="status-select">
-            <span class="filter-panel-label">Maturidade</span>
-            <select id="status-select" aria-label="Filtrar por maturidade"></select>
-          </label>
-          <div id="tag-tools"></div>
-          <button type="button" class="btn btn-secondary btn-sm" data-action="refresh-data">Atualizar dados</button>
-        </div>
-      </section>
       <div class="overview-stats" id="overview-stats" role="group" aria-label="Resumo do acervo"></div>
 
       <section class="catalog" aria-label="Catálogo de processos">
         <div class="catalog-head">
           <div>
-            <span class="eyebrow">NAVEGAÇÃO DO ACERVO</span>
-            <h2>Catálogo de processos</h2>
+            <span class="eyebrow">Navegue pelos processos</span>
           </div>
           <div class="result-bar" id="result-bar"></div>
         </div>
