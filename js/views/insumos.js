@@ -268,7 +268,6 @@
             <div id="ins-raiz">
                 <header class="page-head fade-in">
                     <div>
-                        <p class="eyebrow">laboratório</p>
                         <h1>Insumos</h1>
                         <p class="lede">Reagentes, EPIs e vidrarias com lote, validade, FDS e alertas de reposição.</p>
                     </div>
@@ -286,7 +285,6 @@
                     <div class="toolbar-controls">
                         <div class="search-box">
                             ${icone('search', 15)}
-                            <input type="search" class="form-control" id="ins-busca" name="busca" data-busca autocomplete="off" placeholder="Buscar insumo…" aria-label="Buscar insumo pelo nome" value="${esc(E.busca)}">
                             <kbd title="Pressione / para focar na busca">/</kbd>
                         </div>
                         <select class="form-control" id="ins-categoria" name="categoria" aria-label="Categoria">
@@ -392,10 +390,7 @@
         return `
             <div class="figure"><span class="v">${v(r?.total)}</span><span class="k">Total de itens</span></div>
             <div class="figure${tomBaixo}"><span class="v">${v(r?.abaixo_minimo)}</span><span class="k">Abaixo do mínimo</span></div>
-            <div class="figure${tomValidade}"><span class="v">${v(r?.vencendo_30d)}</span><span class="k">Vencendo em 30 dias${vencidos}</span></div>
-            <div class="figure${tomRevisao}"><span class="v">${v(r?.pendentes_revisao)}</span><span class="k">Aguardando revisão${fds}</span></div>
-            <div class="figure${r && r.controlados ? ' tone-warning' : ''}"><span class="v">${v(r?.controlados)}</span><span class="k">Controlados ou a confirmar</span></div>
-            <div class="figure"><span class="v">${v(r?.movimentacoes_mes)}</span><span class="k">Movimentações no mês</span></div>`;
+            `;
     }
 
     function filtrados() {

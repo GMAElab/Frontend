@@ -354,7 +354,7 @@
                 <td class="col-hide-sm pta-anterior-td">${mesAnteriorHTML(t.mes_anterior, { resumo: true })}</td>
                 <td class="num">${t.ultimo_avanco}%</td>
                 <td class="num">${atual === null ? '<span class="text-faint">—</span>' : `<strong>${atual}%</strong>`}</td>
-                <td>${badge(st)}</td>
+                <td class="col-hide-xs">${badge(st)}</td>
                 <td class="end"><button type="button" class="link-btn" data-acao="alternar" data-topico="${t.id}">${rotuloAcao}</button></td>
             </tr>`;
     }

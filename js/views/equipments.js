@@ -24,7 +24,6 @@ function renderEquipments() {
     main.innerHTML = `
         <header class="page-head fade-in">
             <div>
-                <p class="eyebrow">laboratório</p>
                 <h1>Equipamentos</h1>
                 <p class="lede">${convidado
                     ? 'Consulte os equipamentos, seus POPs e agende horários de uso.'
@@ -69,7 +68,7 @@ function loadEquipmentsTable() {
         endpoint: '/equipments/',
         rotulos: ['equipamento', 'equipamentos'],
         placeholder: 'Buscar equipamento',
-        cabecalho: '<th>Equipamento</th><th>Status</th><th class="col-hide-sm">Treinamento</th><th class="col-hide-xs">POP</th><th class="end">Ações</th>',
+        cabecalho: '<th>Equipamento</th><th class="col-hide-sm">Treinamento</th><th class="col-hide-xs">POP</th><th class="end">Ações</th>',
         vazio: { title: 'Nenhum equipamento registrado', description: convidado ? 'Nenhum equipamento disponível no momento.' : 'Cadastre o primeiro equipamento do laboratório.' },
         erro: 'Não foi possível carregar os equipamentos.',
         aoCarregar: () => document.querySelector('#eq-container .data-table')?.classList.add('eq-table'),
@@ -86,8 +85,8 @@ function loadEquipmentsTable() {
                     <button type="button" class="eq-name" id="eq-card-${eq.id}" onclick="event.stopPropagation(); window.viewDossier(${eq.id})">${nome}</button>
                     ${desc ? `<span class="eq-desc" title="${desc}">${desc}</span>` : ''}
                 </td>
-                <td><span class="badge ${ativo ? 'badge-success' : 'badge-warning'}">${esc(eq.status || 'ativo')}</span></td>
-                <td class="col-hide-sm">${celulaDeLink(eq, 'video_url', 'Vídeo de treinamento', 'Sem vídeo')}</td>
+                <td class="col-hide-sm"><span class="badge ${ativo ? 'badge-success' : 'badge-warning'}">${esc(eq.status || 'ativo')}</span></td>
+                <td class="col-hide-xs">${celulaDeLink(eq, 'video_url', 'Vídeo de treinamento', 'Sem vídeo')}</td>
                 <td class="col-hide-xs">${celulaDeLink(eq, 'manual_url', 'POP', 'Nos vínculos')}</td>
                 <td class="end" onclick="event.stopPropagation()">
                     <div class="row-actions">
