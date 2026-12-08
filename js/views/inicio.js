@@ -146,10 +146,7 @@
         const hora = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
         const mod = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent) ? '⌘' : 'Ctrl';
         return `
-            <footer class="home-foot">
-                <span class="home-sync">Atualizado às <span class="mono">${hora}</span></span>
-                <span class="home-keys"><kbd>${mod}</kbd><kbd>K</kbd> busca qualquer seção · <kbd>C</kbd> cria um registro</span>
-            </footer>`;
+            `;
     }
 
     // ==========================================
