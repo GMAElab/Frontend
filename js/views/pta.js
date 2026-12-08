@@ -233,7 +233,6 @@
             <div id="pta-raiz">
                 <header class="page-head fade-in">
                     <div>
-                        <p class="eyebrow">PTA mensal</p>
                         <h1>Planejamento mensal</h1>
                         <p class="lede">Uma linha por tópico. Preencha, guarde como rascunho e envie quando estiver pronto.</p>
                     </div>
@@ -306,7 +305,6 @@
         const rascunhos = d.topicos.filter(t => t.meu && t.meu.status === 'rascunho');
         document.getElementById('pta-progresso').innerHTML = ativos.length ? `
             <div class="pta-progresso">
-                <span class="pta-progresso-texto">${enviados} de ${ativos.length} ${ativos.length === 1 ? 'tópico enviado' : 'tópicos enviados'} em ${esc(nomeMes(P.mes).toLowerCase())}</span>
                 <span class="cluster">
                     ${aprovados ? `<span class="badge badge-success">${aprovados} aprovado${aprovados > 1 ? 's' : ''}</span>` : ''}
                     ${rascunhos.length ? `<span class="badge">${rascunhos.length} rascunho${rascunhos.length > 1 ? 's' : ''}</span>` : ''}
@@ -356,7 +354,6 @@
                 <td class="col-hide-sm pta-anterior-td">${mesAnteriorHTML(t.mes_anterior, { resumo: true })}</td>
                 <td class="num">${t.ultimo_avanco}%</td>
                 <td class="num">${atual === null ? '<span class="text-faint">—</span>' : `<strong>${atual}%</strong>`}</td>
-                <td class="num col-hide-xs">${t.esperado === null ? '<span class="text-faint">—</span>' : `${t.esperado}%`}</td>
                 <td>${badge(st)}</td>
                 <td class="end"><button type="button" class="link-btn" data-acao="alternar" data-topico="${t.id}">${rotuloAcao}</button></td>
             </tr>`;

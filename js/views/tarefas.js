@@ -132,9 +132,7 @@ function routerTarefas() {
     document.getElementById('dynamic-content').innerHTML = `
         <header class="page-head fade-in">
             <div>
-                <p class="eyebrow">${gestor ? 'equipe' : 'atribuídas a você'}</p>
                 <h1>Tarefas</h1>
-                <p class="lede">${gestor ? 'Atribua tarefas, revise entregas e consulte o que já foi concluído.' : ' Consulte aqui as tarefas que você e a equipe já concluiram.'}</p>
             </div>
             <div class="page-actions" id="tarefas-acoes-topo"></div>
         </header>
