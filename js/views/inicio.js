@@ -363,14 +363,6 @@
 
         return `
             ${renderPrecisaDeVoce(avisosDoColaborador(eu))}
-            ${painelResumo('Resumo das minhas tarefas', `
-                ${cartao(eu.abertas, 'em aberto', '', 'clipboard', '')}
-                ${cartao(eu.atrasadas, 'atrasadas', 'text-danger', 'alert-triangle', 'tone-danger')}
-                ${cartao(eu.vencem_em_breve, 'vencem em 7 dias', 'text-warning', 'clock', 'tone-warning')}
-                ${cartao(eu.em_revisao, 'em revisão', 'text-primary', 'check-circle', '')}`, [
-                eu.mes_nome && [`PTA de ${esc(eu.mes_nome)}`, statusRelato],
-                ['Próxima entrega', proxima],
-            ])}
             ${secao('Minhas tarefas', '', tarefas)}`;
     }
 
