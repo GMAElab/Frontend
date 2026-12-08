@@ -87,8 +87,6 @@
     };
     const badge = (st) => `<span class="badge ${STATUS[st]?.classe || ''}">${STATUS[st]?.rotulo || esc(st)}</span>`;
 
-    const abaixoDoEsperado = (atual, esperado) => esperado !== null && esperado !== undefined && atual < esperado - 15;
-
     /** O que foi relatado no tópico no mês anterior. `resumo`: só o "Realizado", em poucas linhas (tabela). */
     function mesAnteriorHTML(ma, { resumo = false } = {}) {
         if (!ma) return '';
@@ -251,7 +249,6 @@
                             <th class="col-hide-sm" id="pta-th-anterior">Feito em ${esc(nomeMes(somarMes(P.mes, P.ano, -1).mes).toLowerCase())}</th>
                             <th class="num">Último</th>
                             <th class="num">Este mês</th>
-                            <th class="num col-hide-xs">Esperado</th>
                             <th>Situação</th>
                             <th class="end"><span class="sr-only">Ações</span></th>
                         </tr></thead>
@@ -304,13 +301,7 @@
         const aprovados = ativos.filter(t => t.meu && t.meu.status === 'consolidado').length;
         const rascunhos = d.topicos.filter(t => t.meu && t.meu.status === 'rascunho');
         document.getElementById('pta-progresso').innerHTML = ativos.length ? `
-            <div class="pta-progresso">
-                <span class="cluster">
-                    ${aprovados ? `<span class="badge badge-success">${aprovados} aprovado${aprovados > 1 ? 's' : ''}</span>` : ''}
-                    ${rascunhos.length ? `<span class="badge">${rascunhos.length} rascunho${rascunhos.length > 1 ? 's' : ''}</span>` : ''}
-                    ${ativos.length - enviados - rascunhos.length > 0 ? `<span class="badge badge-warning">${ativos.length - enviados - rascunhos.length} sem PTA</span>` : ''}
-                </span>
-            </div>` : '';
+        ` : '';
 
         const corpo = document.getElementById('pta-folha-corpo');
         if (!d.topicos.length) {
@@ -406,7 +397,6 @@
                                 </div>
                                 <div class="pta-numeros mt-sm">
                                     <span>Último <strong>${t.ultimo_avanco}%</strong></span>
-                                    <span>Esperado <strong>${t.esperado === null ? '—' : `${t.esperado}%`}</strong></span>
                                 </div>
                                 <p class="pta-avanco-aviso" id="${id('aviso')}" aria-live="polite"></p>
                             </div>
@@ -486,7 +476,6 @@
         let classe = 'text-muted';
         if (reduziu) { texto = `Menor que o último (${t.ultimo_avanco}%). Explique a redução no campo abaixo.`; classe = 'text-danger'; }
         else if (v === t.ultimo_avanco && t.ultimo_avanco > 0) { texto = 'Mesmo avanço do mês anterior.'; classe = 'text-warning'; }
-        else if (t.esperado !== null && v < t.esperado - 15) { texto = `Abaixo do esperado para o mês (${t.esperado}%). Vale citar as dificuldades.`; classe = 'text-warning'; }
         aviso.className = `pta-avanco-aviso ${classe}`;
         aviso.textContent = texto;
     }
@@ -758,7 +747,6 @@
                 <div class="figure"><span class="v">${fila.length}</span><span class="k">aguardando avaliação</span></div>
                 <div class="figure"><span class="v">${aprovados.length}</span><span class="k">aprovados</span></div>
                 <div class="figure${devolvidos.length ? ' tone-danger' : ''}"><span class="v">${devolvidos.length}</span><span class="k">devolvidos, aguardando correção</span></div>
-                <div class="figure${semRelato.length ? ' tone-warning' : ''}"><span class="v">${esperados - semRelato.length}/${esperados}</span><span class="k">pessoas que já relataram</span></div>
             </div>
 
             <section class="pta-secao">
