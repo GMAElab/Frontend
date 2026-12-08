@@ -40,7 +40,7 @@
         }
         if (!avisos.length) {
             avisos.push({ tag: 'Em dia', tom: 'ok', titulo: 'Tudo em dia por aqui',
-                texto: 'Nenhum PTA pendente nem tarefa atrasada. Confira os POPs e a agenda dos equipamentos antes da próxima rotina de bancada.',
+                texto: 'Nenhum PTA pendente nem tarefa atrasada. Confira os POPs e a agenda dos equipamentos.',
                 view: 'equipments', acao: 'Ver equipamentos' });
         }
         return avisos;

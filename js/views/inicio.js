@@ -114,7 +114,7 @@
         return `
             <section class="section" aria-labelledby="h-precisa">
                 <div class="section-head">
-                    <h2 id="h-precisa">${pendentes ? 'Precisa de você' : 'Tudo em dia'}</h2>
+                    <h2 id="h-precisa">${pendentes ? 'Precisa de você' : 'Nenhuma atividade pendente no momento'}</h2>
                     ${pendentes ? `<span class="count-pill">${pendentes}</span>` : ''}
                 </div>
                 <ul class="attn-list">${linhas}</ul>
@@ -139,7 +139,7 @@
         if (!lede) return;
         if (ehAdmin) lede.textContent = 'Visão da equipe, dos prazos do PTA e das entregas do laboratório.';
         else if (pendentes) lede.textContent = `${pendentes === 1 ? 'Um item precisa' : `${pendentes} itens precisam`} de você. O restante está em dia.`;
-        else lede.textContent = 'Nada pendente com você. Bom trabalho.';
+        else lede.textContent = 'Nenhuma atividade pendente no momento. Bom trabalho.';
     }
 
     function rodape() {
