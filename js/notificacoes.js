@@ -38,6 +38,11 @@
                 texto: 'Atualize o andamento ou combine um novo prazo com a coordenação.',
                 view: 'tarefas', acao: 'Abrir tarefas' });
         }
+        if (!avisos.length) {
+            avisos.push({ tom: 'ok', titulo: 'Tudo em dia por aqui',
+                texto: 'Nenhum PTA pendente nem tarefa atrasada. Confira os POPs e a agenda dos equipamentos.',
+                view: 'equipments', acao: 'Ver equipamentos' });
+        }
         return avisos;
     }
 
