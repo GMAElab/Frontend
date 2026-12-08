@@ -138,7 +138,7 @@
         const lede = document.querySelector('#dynamic-content .page-head .lede');
         if (!lede) return;
         if (ehAdmin) lede.textContent = 'Visão da equipe, dos prazos do PTA e das entregas do laboratório.';
-        else if (pendentes) lede.textContent = `${pendentes === 1 ? 'Um item precisa' : `${pendentes} itens precisam`} de você. O restante está em dia.`;
+        else if (pendentes) lede.textContent = `${pendentes === 1 ? 'Um item precisa' : `${pendentes} itens precisam`} de você.`;
         else lede.textContent = 'Nenhuma atividade pendente no momento. Bom trabalho.';
     }
 

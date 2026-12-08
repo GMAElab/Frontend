@@ -71,11 +71,6 @@
                 texto: 'Abra a lista para ver quem está com entregas vencidas e redistribuir se for preciso.',
                 view: 'tarefas', acao: 'Abrir tarefas' });
         }
-        if (!avisos.length) {
-            avisos.push({ tag: 'Em dia', tom: 'ok', titulo: 'Equipe em dia',
-                texto: 'Nenhum pedido de cadastro, PTA ou tarefa atrasada aguardando você.',
-                view: 'tarefas', acao: 'Abrir tarefas' });
-        }
         return avisos;
     }
 
