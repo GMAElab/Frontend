@@ -573,11 +573,7 @@
                     <p class="lede">Carregando o que precisa de você…</p>
                 </div>
                 ${ehConvidado ? '' : `
-                <div class="home-actions">
-                    <button type="button" class="btn btn-secondary" onclick="UI.switchView('equipments')">Agendar equipamento</button>
-                    <button type="button" class="btn btn-secondary" onclick="UI.switchView('pta')">Registrar PTA</button>
-                    <button type="button" class="btn btn-secondary" onclick="UI.switchView('tarefas')">Ver tarefas</button>
-                </div>`}
+                `}
             </header>
             <div id="painel-inicio">${window.UI.loading('Carregando o painel')}</div>`;
 
