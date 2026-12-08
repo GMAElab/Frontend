@@ -1,3 +1,9 @@
+#dynamic-content:has(> .process-catalog-frame) {
+    max-width: none;
+    padding: 0;
+    background: var(--bg-canvas);
+}
+
 .process-catalog-frame {
     display: block;
     width: 100%;
