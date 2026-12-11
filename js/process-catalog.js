@@ -201,12 +201,22 @@ function equipmentNamesForIds(ids) {
 }
 
 function normalizeTask(task, index) {
+  const legacySeed = JSON.stringify({
+    titulo: task.titulo || '',
+    instrucao_tecnica: task.instrucao_tecnica || '',
+    parametros_criticos: task.parametros_criticos || [],
+  });
+  let legacyHash = 2166136261;
+  for (let charIndex = 0; charIndex < legacySeed.length; charIndex += 1) {
+    legacyHash ^= legacySeed.charCodeAt(charIndex);
+    legacyHash = Math.imul(legacyHash, 16777619);
+  }
   const equipmentIds = Array.isArray(task.equipamento_ids) ? task.equipamento_ids : [];
   const names = equipmentIds.length
     ? equipmentNamesForIds(equipmentIds)
     : Array.isArray(task.equipamentos) ? task.equipamentos.map(String) : [];
   return {
-    id: String(task.id || uid('tsk')),
+    id: String(task.id || `legacy-${(legacyHash >>> 0).toString(36)}`),
     ordem: Number(task.ordem) || index + 1,
     titulo: String(task.titulo || ''),
     instrucao_tecnica: String(task.instrucao_tecnica || ''),
@@ -273,6 +283,7 @@ function mapApiProcess(record) {
 function protocolFor(process) {
   return {
     version: 1,
+    schema_version: 2,
     codigo: process.codigo,
     equipamento_ids: equipmentIdsForProcess(process),
     etapa: process.etapa,
