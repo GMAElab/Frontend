@@ -3,56 +3,56 @@
     gap: var(--space-5);
 }
 
-.lessons-capture {
-    border-left: 3px solid var(--brand-primary);
-    padding: var(--space-3) 0 var(--space-3) var(--space-4);
+.lessons-page .page-head {
+    align-items: center;
+    flex-wrap: wrap;
 }
 
-.lessons-capture-head {
-    display: flex;
+.lessons-page .page-head > div {
+    min-width: 0;
+}
+
+.lessons-modal .modal-header {
     align-items: flex-start;
-    justify-content: space-between;
-    gap: var(--space-3);
-    margin-bottom: var(--space-3);
 }
 
-.lessons-capture-head h2 {
-    margin: 0;
-    font-size: 17px;
-    color: var(--text-primary);
-}
-
-.lessons-capture-head p {
-    margin: 4px 0 0;
+.lesson-modal-description {
+    margin-top: 5px;
     color: var(--text-muted);
     font-size: 13px;
 }
 
-.lessons-form {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-3) var(--space-4);
-    max-width: 1000px;
+.lessons-modal .tabs-nav {
+    margin-bottom: var(--space-5);
 }
 
-.lessons-form .input-group {
+.lessons-form {
+    min-width: 0;
+}
+
+.lessons-form .field-grid .input-group {
     min-width: 0;
     margin: 0;
 }
 
-.lessons-form .lesson-wide {
-    grid-column: 1 / -1;
-}
-
 .lessons-form textarea {
-    min-height: 92px;
+    min-height: 104px;
     resize: vertical;
 }
 
-.lessons-form-actions {
-    grid-column: 1 / -1;
-    display: flex;
+.lesson-modal-footer {
     align-items: center;
+}
+
+.lesson-modal-footer > span {
+    flex: 1 1 200px;
+    min-width: 0;
+}
+
+.lesson-modal-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
     gap: var(--space-2);
 }
 
@@ -171,10 +171,10 @@
 }
 
 @media (max-width: 680px) {
-    .lessons-capture { padding-left: var(--space-3); }
-    .lessons-form { grid-template-columns: minmax(0, 1fr); }
-    .lessons-form .lesson-wide,
-    .lessons-form-actions { grid-column: 1; }
+    .lessons-page .page-head { flex-direction: column; align-items: flex-start; }
+    .lessons-modal .modal-content { padding: var(--space-4); }
+    .lesson-modal-footer { align-items: stretch; }
+    .lesson-modal-actions { justify-content: flex-start; }
     .lesson-entry { grid-template-columns: minmax(0, 1fr); gap: var(--space-1); }
     .lesson-entry-top { flex-direction: column; }
     .lesson-entry-actions { align-self: flex-end; }

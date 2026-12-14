@@ -1,6 +1,7 @@
 (function () {
     const API = '/lessons/';
     const LIMIT = 20;
+    const ETAPAS = ['lesson-step-context', 'lesson-step-learning', 'lesson-step-application'];
     const CATEGORIAS = [
         ['processo', 'Processo'],
         ['equipamento', 'Equipamento'],
@@ -23,6 +24,7 @@
     let editandoId = null;
     let carregando = false;
     let carregarNovamente = false;
+    let etapaAtual = 0;
 
     function usuarioAtual() {
         try { return JSON.parse(localStorage.getItem('user_data') || '{}'); }
@@ -57,59 +59,94 @@
                         <h1>Lições aprendidas</h1>
                         <p class="lede">Registre o que aconteceu, o que mudou no nosso entendimento e o que pode ajudar na próxima vez.</p>
                     </div>
+                    <button type="button" class="btn btn-primary" id="lesson-new">
+                        <svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+                        Nova lição
+                    </button>
                 </header>
 
-                <section class="lessons-capture" aria-labelledby="lessons-form-title">
-                    <div class="lessons-capture-head">
-                        <div>
-                            <h2 id="lessons-form-title">Uma observação útil para a equipe</h2>
-                            <p>Leva poucos minutos. O registro fica disponível para as pessoas do laboratório.</p>
-                        </div>
-                    </div>
-                    <form id="lessons-form" class="lessons-form">
-                        <div class="input-group">
-                            <label for="lesson-title">Título</label>
-                            <input class="form-control" id="lesson-title" name="titulo" required minlength="4" maxlength="140" placeholder="Ex.: Aguardar estabilização térmica antes da leitura">
-                        </div>
-                        <div class="input-group">
-                            <label for="lesson-category">Assunto</label>
-                            <select class="form-control" id="lesson-category" name="categoria">${categoryOptions}</select>
-                        </div>
-                        <div class="input-group lesson-wide">
-                            <label for="lesson-context">O que aconteceu?</label>
-                            <textarea class="form-control" id="lesson-context" name="contexto" required minlength="10" maxlength="3000" rows="3" placeholder="Descreva a situação de forma objetiva."></textarea>
-                        </div>
-                        <div class="input-group lesson-wide">
-                            <label for="lesson-learning">O que aprendemos?</label>
-                            <textarea class="form-control" id="lesson-learning" name="aprendizado" required minlength="10" maxlength="3000" rows="3" placeholder="Registre a descoberta, a causa ou o cuidado que vale compartilhar."></textarea>
-                        </div>
-                        <div class="input-group lesson-wide">
-                            <label for="lesson-action">O que recomenda fazer na próxima vez? <span class="text-muted">(opcional)</span></label>
-                            <textarea class="form-control" id="lesson-action" name="acao_recomendada" maxlength="1500" rows="2" placeholder="Uma ação concreta ajuda a transformar a observação em melhoria."></textarea>
-                        </div>
-                        <div class="input-group">
-                            <label for="lesson-date">Data em que aconteceu</label>
-                            <input class="form-control" id="lesson-date" name="data_ocorrencia" type="date" required>
-                        </div>
-                        <div class="input-group">
-                            <label for="lesson-tags">Palavras-chave <span class="text-muted">(separadas por vírgula)</span></label>
-                            <input class="form-control" id="lesson-tags" name="tags" maxlength="240" placeholder="ex.: preparação, repetibilidade">
-                        </div>
-                        <div class="input-group">
-                            <label for="lesson-process">Processo relacionado <span class="text-muted">(opcional)</span></label>
-                            <select class="form-control" id="lesson-process"><option value="">Nenhum processo</option></select>
-                        </div>
-                        <div class="input-group">
-                            <label for="lesson-equipment">Equipamento relacionado <span class="text-muted">(opcional)</span></label>
-                            <select class="form-control" id="lesson-equipment"><option value="">Nenhum equipamento</option></select>
-                        </div>
-                        <div class="lessons-form-actions">
-                            <button type="submit" class="btn btn-primary" id="lesson-submit">Registrar lição</button>
-                            <button type="button" class="btn btn-secondary hidden" id="lesson-cancel-edit">Cancelar edição</button>
-                            <span id="lesson-form-feedback" class="text-muted" role="status" aria-live="polite"></span>
-                        </div>
-                    </form>
-                </section>
+                <div class="modal-overlay" id="lesson-modal" aria-hidden="true">
+                    <section class="modal-content modal-lg lessons-modal" role="dialog" aria-modal="true" aria-labelledby="lessons-form-title">
+                        <header class="modal-header">
+                            <div>
+                                <h3 id="lessons-form-title">Nova lição aprendida</h3>
+                                <p class="lesson-modal-description">Organize o registro em contexto, aprendizado e aplicação.</p>
+                            </div>
+                            <button type="button" class="modal-close" id="lesson-close" aria-label="Fechar">
+                                <svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"><line x1="5" y1="5" x2="19" y2="19"/><line x1="19" y1="5" x2="5" y2="19"/></svg>
+                            </button>
+                        </header>
+
+                        <nav class="tabs-nav lesson-tabs" role="tablist" aria-label="Etapas da lição aprendida">
+                            <button type="button" class="tab-btn lesson-tab-btn active" id="lesson-tab-context" role="tab" aria-selected="true" aria-controls="lesson-step-context" data-step="0"><span class="mono">1</span>Contexto</button>
+                            <button type="button" class="tab-btn lesson-tab-btn" id="lesson-tab-learning" role="tab" aria-selected="false" aria-controls="lesson-step-learning" data-step="1"><span class="mono">2</span>Aprendizado</button>
+                            <button type="button" class="tab-btn lesson-tab-btn" id="lesson-tab-application" role="tab" aria-selected="false" aria-controls="lesson-step-application" data-step="2"><span class="mono">3</span>Aplicação</button>
+                        </nav>
+
+                        <form id="lessons-form" class="lessons-form">
+                            <div id="lesson-step-context" class="tab-content" role="tabpanel" aria-labelledby="lesson-tab-context">
+                                <div class="field-grid">
+                                    <div class="input-group">
+                                        <label for="lesson-title">Título</label>
+                                        <input class="form-control" id="lesson-title" name="titulo" required minlength="4" maxlength="140" placeholder="Ex.: Aguardar estabilização térmica antes da leitura">
+                                    </div>
+                                    <div class="input-group">
+                                        <label for="lesson-category">Assunto</label>
+                                        <select class="form-control" id="lesson-category" name="categoria">${categoryOptions}</select>
+                                    </div>
+                                    <div class="input-group">
+                                        <label for="lesson-date">Data em que aconteceu</label>
+                                        <input class="form-control" id="lesson-date" name="data_ocorrencia" type="date" required>
+                                    </div>
+                                    <div class="input-group span-2">
+                                        <label for="lesson-context">O que aconteceu?</label>
+                                        <textarea class="form-control" id="lesson-context" name="contexto" required minlength="10" maxlength="3000" rows="4" placeholder="Descreva a situação de forma objetiva."></textarea>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div id="lesson-step-learning" class="tab-content hidden" role="tabpanel" aria-labelledby="lesson-tab-learning">
+                                <div class="field-grid">
+                                    <div class="input-group span-2">
+                                        <label for="lesson-learning">O que aprendemos?</label>
+                                        <textarea class="form-control" id="lesson-learning" name="aprendizado" required minlength="10" maxlength="3000" rows="5" placeholder="Registre a descoberta, a causa ou o cuidado que vale compartilhar."></textarea>
+                                    </div>
+                                    <div class="input-group span-2">
+                                        <label for="lesson-action">O que recomenda fazer na próxima vez? <span class="text-muted">(opcional)</span></label>
+                                        <textarea class="form-control" id="lesson-action" name="acao_recomendada" maxlength="1500" rows="4" placeholder="Uma ação concreta ajuda a transformar a observação em melhoria."></textarea>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div id="lesson-step-application" class="tab-content hidden" role="tabpanel" aria-labelledby="lesson-tab-application">
+                                <div class="field-grid">
+                                    <div class="input-group">
+                                        <label for="lesson-process">Processo relacionado <span class="text-muted">(opcional)</span></label>
+                                        <select class="form-control" id="lesson-process"><option value="">Nenhum processo</option></select>
+                                    </div>
+                                    <div class="input-group">
+                                        <label for="lesson-equipment">Equipamento relacionado <span class="text-muted">(opcional)</span></label>
+                                        <select class="form-control" id="lesson-equipment"><option value="">Nenhum equipamento</option></select>
+                                    </div>
+                                    <div class="input-group span-2">
+                                        <label for="lesson-tags">Palavras-chave <span class="text-muted">(separadas por vírgula)</span></label>
+                                        <input class="form-control" id="lesson-tags" name="tags" maxlength="240" placeholder="ex.: preparação, repetibilidade">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="modal-footer split lesson-modal-footer">
+                                <span id="lesson-form-feedback" class="text-muted" role="status" aria-live="polite"></span>
+                                <div class="lesson-modal-actions">
+                                    <button type="button" class="btn btn-secondary" id="lesson-cancel">Cancelar</button>
+                                    <button type="button" class="btn btn-secondary hidden" id="lesson-previous">Anterior</button>
+                                    <button type="button" class="btn btn-secondary" id="lesson-next">Continuar</button>
+                                    <button type="submit" class="btn btn-primary hidden" id="lesson-submit">Registrar lição</button>
+                                </div>
+                            </div>
+                        </form>
+                    </section>
+                </div>
 
                 <section aria-label="Lições registradas">
                     <div class="lessons-controls">
@@ -244,17 +281,71 @@
         const form = document.getElementById('lessons-form');
         form.reset();
         document.getElementById('lesson-date').value = dataHoje();
-        document.getElementById('lessons-form-title').textContent = 'Uma observação útil para a equipe';
+        document.getElementById('lessons-form-title').textContent = 'Nova lição aprendida';
         document.getElementById('lesson-submit').textContent = 'Registrar lição';
-        document.getElementById('lesson-cancel-edit').classList.add('hidden');
         document.getElementById('lesson-form-feedback').textContent = '';
         editandoId = null;
+        ativarEtapa(0);
+        const modal = document.getElementById('lesson-modal');
+        modal.classList.remove('is-open');
+        modal.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
+        document.getElementById('lesson-new').focus();
+    }
+
+    function ativarEtapa(indice) {
+        etapaAtual = Math.max(0, Math.min(indice, ETAPAS.length - 1));
+        ETAPAS.forEach((id, index) => {
+            const painel = document.getElementById(id);
+            const botao = document.querySelector(`.lesson-tab-btn[data-step="${index}"]`);
+            painel.classList.toggle('hidden', index !== etapaAtual);
+            botao.classList.toggle('active', index === etapaAtual);
+            botao.setAttribute('aria-selected', String(index === etapaAtual));
+        });
+        document.getElementById('lesson-previous').classList.toggle('hidden', etapaAtual === 0);
+        document.getElementById('lesson-next').classList.toggle('hidden', etapaAtual === ETAPAS.length - 1);
+        document.getElementById('lesson-submit').classList.toggle('hidden', etapaAtual !== ETAPAS.length - 1);
+    }
+
+    function validarEtapa(indice) {
+        const painel = document.getElementById(ETAPAS[indice]);
+        const invalido = painel.querySelector(':invalid');
+        if (!invalido) return true;
+        invalido.reportValidity();
+        invalido.focus();
+        return false;
+    }
+
+    function navegarParaEtapa(indice) {
+        if (indice > etapaAtual) {
+            for (let atual = etapaAtual; atual < indice; atual += 1) {
+                ativarEtapa(atual);
+                if (!validarEtapa(atual)) return false;
+            }
+        }
+        ativarEtapa(indice);
+        return true;
+    }
+
+    function validarFormulario() {
+        for (let indice = 0; indice < ETAPAS.length; indice += 1) {
+            ativarEtapa(indice);
+            if (!validarEtapa(indice)) return false;
+        }
+        return true;
+    }
+
+    function abrirModal() {
+        const modal = document.getElementById('lesson-modal');
+        modal.classList.add('is-open');
+        modal.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+        document.getElementById('lesson-title').focus();
     }
 
     async function enviarFormulario(event) {
         event.preventDefault();
-        const form = event.currentTarget;
-        if (!form.reportValidity()) return;
+        if (!validarFormulario()) return;
         const button = document.getElementById('lesson-submit');
         button.disabled = true;
         document.getElementById('lesson-form-feedback').textContent = editandoId ? 'Salvando alterações…' : 'Registrando…';
@@ -279,6 +370,7 @@
 
     async function preencherEdicao(item) {
         await referenciasCarregadas;
+        limparFormulario();
         editandoId = item.id;
         document.getElementById('lesson-title').value = item.titulo || '';
         document.getElementById('lesson-category').value = item.categoria || 'outro';
@@ -291,9 +383,8 @@
         document.getElementById('lesson-equipment').value = item.equipamento_id ? String(item.equipamento_id) : '';
         document.getElementById('lessons-form-title').textContent = 'Editar lição aprendida';
         document.getElementById('lesson-submit').textContent = 'Salvar alterações';
-        document.getElementById('lesson-cancel-edit').classList.remove('hidden');
-        document.getElementById('lesson-title').focus();
-        document.querySelector('.lessons-capture').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        ativarEtapa(0);
+        abrirModal();
     }
 
     async function executarAcao(button) {
@@ -332,6 +423,7 @@
     function inicializar() {
         clearTimeout(buscaTimer);
         buscaTimer = null;
+        document.body.style.overflow = '';
         currentUser = usuarioAtual();
         offset = 0;
         total = 0;
@@ -339,14 +431,32 @@
         categoria = '';
         incluiArquivadas = false;
         editandoId = null;
+        etapaAtual = 0;
         template();
         document.getElementById('lesson-date').value = dataHoje();
         referenciasCarregadas = Promise.all([
             carregarOpcoes('lesson-process', '/processes/?limit=500', 'nome_processo', 'processos'),
             carregarOpcoes('lesson-equipment', '/equipments/?limit=500', 'nome', 'equipamentos'),
         ]);
+        document.getElementById('lesson-new').addEventListener('click', () => {
+            limparFormulario();
+            abrirModal();
+        });
+        document.getElementById('lesson-close').addEventListener('click', limparFormulario);
+        document.getElementById('lesson-cancel').addEventListener('click', limparFormulario);
+        document.getElementById('lesson-previous').addEventListener('click', () => ativarEtapa(etapaAtual - 1));
+        document.getElementById('lesson-next').addEventListener('click', () => navegarParaEtapa(etapaAtual + 1));
+        document.querySelectorAll('.lesson-tab-btn').forEach((button) => {
+            button.addEventListener('click', () => navegarParaEtapa(Number(button.dataset.step)));
+        });
+        const modal = document.getElementById('lesson-modal');
+        modal.addEventListener('click', (event) => {
+            if (event.target === modal) limparFormulario();
+        });
+        modal.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && modal.classList.contains('is-open')) limparFormulario();
+        });
         document.getElementById('lessons-form').addEventListener('submit', enviarFormulario);
-        document.getElementById('lesson-cancel-edit').addEventListener('click', limparFormulario);
         document.getElementById('lessons-feed').addEventListener('click', (event) => {
             const button = event.target.closest('[data-lesson-action]');
             if (button) executarAcao(button);
