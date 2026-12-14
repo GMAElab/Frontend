@@ -120,7 +120,7 @@ Controle de reagentes, EPIs, vidrarias e utilidades, adequado às normas **NR-26
 * **Registro rápido e compartilhado** de observações quase diárias, com contexto, aprendizado, recomendação, categoria, data e palavras-chave.
 * **Busca e filtro por assunto**, com vínculo opcional a um processo de P&D ou equipamento.
 * **Autoria e histórico preservados:** cada pessoa edita e arquiva as próprias lições; coordenação e administração podem moderar e restaurar registros arquivados.
-* **Evidências opcionais:** até 8 imagens, vídeos ou arquivos por lição, visualizados em uma janela de detalhes; exportação do resumo (texto e nomes dos anexos, sem incorporar os arquivos originais) para impressão/PDF, PNG ou JPG.
+* **Evidências opcionais:** até 8 imagens, vídeos ou arquivos por lição, visualizados em uma janela de detalhes. As exportações para impressão/PDF, PNG ou JPG incluem as imagens; vídeos e outros arquivos aparecem identificados pelo nome e podem ser baixados na janela de detalhes.
 
 ### Artigos
 * **Busca científica unificada** nas bases **Scopus** e **OpenAlex**, com remoção de duplicados por DOI e título, filtro por ano e ordenação. Busca direta por DOI.

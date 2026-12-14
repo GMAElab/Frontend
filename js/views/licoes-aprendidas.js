@@ -181,7 +181,7 @@
                             <button type="button" class="btn btn-secondary btn-sm" data-lesson-export="png">Baixar PNG</button>
                             <button type="button" class="btn btn-secondary btn-sm" data-lesson-export="jpg">Baixar JPG</button>
                         </div>
-                        <p class="lesson-export-note">As exportações incluem o conteúdo e os nomes dos anexos. Baixe os arquivos originais separadamente nesta janela.</p>
+                        <p class="lesson-export-note">As imagens anexadas aparecem na exportação. Outros arquivos são listados pelo nome e podem ser baixados nesta janela.</p>
                         <footer class="modal-footer split lesson-detail-footer">
                             <span id="lesson-detail-status" class="text-muted" role="status" aria-live="polite"></span>
                             <div class="lesson-modal-actions">
@@ -536,55 +536,119 @@
         }
     }
 
-    function exportarPdf(item, anexos) {
+    async function carregarImagensExportacao(item, anexos) {
+        const imagens = [];
+        try {
+            for (const anexo of anexos.filter(itemAnexo => itemAnexo.tipo === 'imagem')) {
+                const response = await window.api.fetchProtected(
+                    `${API}${item.id}/attachments/${anexo.id}/content`
+                );
+                if (!response.ok) {
+                    const data = await response.json().catch(() => ({}));
+                    throw new Error(data.detail || `Não foi possível carregar ${anexo.nome_arquivo}.`);
+                }
+                const blob = await response.blob();
+                if (!blob.type.startsWith('image/')) {
+                    throw new Error(`O arquivo ${anexo.nome_arquivo} não é uma imagem válida.`);
+                }
+                const url = URL.createObjectURL(blob);
+                const image = new Image();
+                imagens.push({ anexo, image, url });
+                const carregamento = new Promise((resolve, reject) => {
+                    image.onload = resolve;
+                    image.onerror = () => reject(new Error(`Não foi possível abrir ${anexo.nome_arquivo}.`));
+                });
+                image.src = url;
+                await carregamento;
+            }
+            return imagens;
+        } catch (error) {
+            imagens.forEach(imagem => URL.revokeObjectURL(imagem.url));
+            throw error;
+        }
+    }
+
+    function liberarImagensExportacao(imagens) {
+        imagens.forEach(imagem => URL.revokeObjectURL(imagem.url));
+    }
+
+    async function exportarPdf(item, anexos) {
         const popup = window.open('', '_blank');
         if (!popup) throw new Error('O navegador bloqueou a nova janela. Permita pop-ups para imprimir ou salvar em PDF.');
-        const arquivoLista = anexos.length
-            ? anexos.map(anexo => `<li>${esc(anexo.nome_arquivo)} — ${esc(anexo.tipo)}</li>`).join('')
-            : '<li>Nenhum arquivo anexado.</li>';
-        const vinculos = [
-            item.processo_nome ? `<p><strong>Processo relacionado:</strong> ${esc(item.processo_nome)}</p>` : '',
-            item.equipamento_nome ? `<p><strong>Equipamento relacionado:</strong> ${esc(item.equipamento_nome)}</p>` : '',
-        ].join('');
-        popup.document.open();
-        popup.document.write(`<!doctype html>
-            <html lang="pt-BR">
-            <head>
-                <meta charset="utf-8">
-                <meta name="viewport" content="width=device-width, initial-scale=1">
-                <title>${esc(item.titulo)}</title>
-                <style>
-                    @page { size: A4; margin: 18mm; }
-                    * { box-sizing: border-box; }
-                    body { margin: 0; color: #172522; font: 15px/1.6 Arial, sans-serif; }
-                    main { max-width: 760px; margin: 32px auto; }
-                    h1 { margin: 0 0 8px; font-size: 30px; line-height: 1.2; }
-                    h2 { margin: 24px 0 6px; font-size: 16px; }
-                    p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
-                    .meta { margin-bottom: 22px; color: #5b6864; font-size: 12px; }
-                    .rule { height: 3px; margin: 20px 0; background: #347b70; }
-                    ul { padding-left: 20px; }
-                    .note { margin-top: 24px; padding-top: 12px; border-top: 1px solid #d5ddda; color: #5b6864; font-size: 12px; }
-                    .print { margin-bottom: 22px; padding: 10px 14px; border: 0; border-radius: 6px; color: white; background: #246a60; font: inherit; cursor: pointer; }
-                    @media print { .print { display: none; } main { margin: 0; } }
-                </style>
-            </head>
-            <body><main>
-                <button class="print" type="button" onclick="window.print()">Imprimir / salvar como PDF</button>
-                <h1>${esc(item.titulo)}</h1>
-                <p class="meta">${esc(categoryLabel(item.categoria))} | ${esc(dataLegivel(item.data_ocorrencia))} | ${esc(item.autor_nome || 'Pessoa do laboratório')}</p>
-                <div class="rule"></div>
-                <h2>O que aconteceu</h2><p>${esc(item.contexto)}</p>
-                <h2>O que aprendemos</h2><p>${esc(item.aprendizado)}</p>
-                ${item.acao_recomendada ? `<h2>Recomendação</h2><p>${esc(item.acao_recomendada)}</p>` : ''}
-                ${vinculos}
-                <h2>Palavras-chave</h2><p>${esc(Array.isArray(item.tags) && item.tags.length ? item.tags.join(', ') : 'Nenhuma')}</p>
-                <h2>Arquivos de apoio</h2><ul>${arquivoLista}</ul>
-                <p class="note">Este resumo registra os nomes dos anexos. Os arquivos originais podem ser abertos ou baixados no portal.</p>
-            </main></body></html>`);
-        popup.document.close();
-        popup.opener = null;
-        popup.focus();
+        let imagens = [];
+        try {
+            imagens = await carregarImagensExportacao(item, anexos);
+            const imagensHtml = imagens.length
+                ? imagens.map(({ anexo, url }) => `
+                    <figure class="evidence">
+                        <img src="${esc(url)}" alt="${esc(anexo.nome_arquivo)}">
+                        <figcaption>${esc(anexo.nome_arquivo)}</figcaption>
+                    </figure>`).join('')
+                : '<p class="muted">Nenhuma imagem anexada.</p>';
+            const outrosAnexos = anexos.filter(anexo => anexo.tipo !== 'imagem');
+            const listaOutrosAnexos = outrosAnexos.length
+                ? `<ul>${outrosAnexos.map(anexo => `<li>${esc(anexo.nome_arquivo)} — ${esc(anexo.tipo)}</li>`).join('')}</ul>`
+                : '<p class="muted">Nenhum outro arquivo anexado.</p>';
+            const vinculos = [
+                item.processo_nome ? `<p><strong>Processo relacionado:</strong> ${esc(item.processo_nome)}</p>` : '',
+                item.equipamento_nome ? `<p><strong>Equipamento relacionado:</strong> ${esc(item.equipamento_nome)}</p>` : '',
+            ].filter(Boolean).join('');
+            popup.document.open();
+            popup.document.write(`<!doctype html>
+                <html lang="pt-BR">
+                <head>
+                    <meta charset="utf-8">
+                    <meta name="viewport" content="width=device-width, initial-scale=1">
+                    <title>${esc(item.titulo)}</title>
+                    <style>
+                        @page { size: A4; margin: 16mm; }
+                        * { box-sizing: border-box; }
+                        body { margin: 0; color: #172522; background: #fff; font: 15px/1.6 Arial, sans-serif; }
+                        main { max-width: 780px; margin: 28px auto; }
+                        header { padding-bottom: 18px; border-bottom: 3px solid #246a60; }
+                        .brand { margin: 0 0 8px; color: #246a60; font-size: 12px; font-weight: 700; }
+                        h1 { margin: 0; font-size: 30px; line-height: 1.2; overflow-wrap: anywhere; }
+                        h2 { margin: 0 0 8px; font-size: 16px; line-height: 1.35; }
+                        p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+                        .meta { margin-top: 10px; color: #52615c; font-size: 12px; }
+                        .section { margin-top: 22px; break-inside: avoid; }
+                        .section p { padding-left: 12px; border-left: 2px solid #d5e2de; }
+                        .evidence { margin: 14px 0 22px; padding: 12px; border: 1px solid #d5ddda; border-radius: 6px; break-inside: avoid; }
+                        .evidence img { display: block; width: auto; max-width: 100%; max-height: 230mm; height: auto; margin: 0 auto; object-fit: contain; }
+                        .evidence figcaption { margin-top: 8px; color: #52615c; font-size: 12px; overflow-wrap: anywhere; }
+                        .muted, li { color: #52615c; }
+                        ul { margin: 0; padding-left: 22px; overflow-wrap: anywhere; }
+                        .note { margin-top: 24px; padding-top: 12px; border-top: 1px solid #d5ddda; color: #52615c; font-size: 12px; }
+                        .print { margin-bottom: 22px; padding: 10px 14px; border: 0; border-radius: 6px; color: white; background: #246a60; font: inherit; cursor: pointer; }
+                        @media print { .print { display: none; } main { margin: 0; } }
+                    </style>
+                </head>
+                <body><main>
+                    <button class="print" type="button">Imprimir / salvar como PDF</button>
+                    <header>
+                        <p class="brand">SGCI · LIÇÕES APRENDIDAS</p>
+                        <h1>${esc(item.titulo)}</h1>
+                        <p class="meta">${esc(categoryLabel(item.categoria))} | ${esc(dataLegivel(item.data_ocorrencia))} | ${esc(item.autor_nome || 'Pessoa do laboratório')}</p>
+                    </header>
+                    <section class="section"><h2>O que aconteceu</h2><p>${esc(item.contexto)}</p></section>
+                    <section class="section"><h2>O que aprendemos</h2><p>${esc(item.aprendizado)}</p></section>
+                    ${item.acao_recomendada ? `<section class="section"><h2>Recomendação</h2><p>${esc(item.acao_recomendada)}</p></section>` : ''}
+                    ${vinculos ? `<section class="section"><h2>Vínculos</h2>${vinculos}</section>` : ''}
+                    <section class="section"><h2>Palavras-chave</h2><p>${esc(Array.isArray(item.tags) && item.tags.length ? item.tags.join(', ') : 'Nenhuma')}</p></section>
+                    <section class="section"><h2>Imagens anexadas</h2>${imagensHtml}</section>
+                    <section class="section"><h2>Outros arquivos</h2>${listaOutrosAnexos}</section>
+                    <p class="note">As imagens foram incluídas neste resumo. Para acessar os demais arquivos, baixe-os pela janela de detalhes do portal.</p>
+                </main></body></html>`);
+            popup.document.close();
+                popup.document.querySelector('.print').addEventListener('click', () => popup.print());
+            popup.addEventListener('pagehide', () => liberarImagensExportacao(imagens), { once: true });
+                popup.opener = null;
+            popup.focus();
+        } catch (error) {
+            popup.close();
+            liberarImagensExportacao(imagens);
+            throw error;
+        }
     }
 
     function quebrarTexto(ctx, texto, largura, fonte) {
@@ -623,96 +687,152 @@
     }
 
     async function exportarImagem(item, anexos, formato) {
-        const canvas = document.createElement('canvas');
-        const largura = 1200;
-        const margem = 84;
-        const larguraTexto = largura - margem * 2;
-        canvas.width = largura;
-        let ctx = canvas.getContext('2d');
-        if (!ctx) throw new Error('Este navegador não permite criar a imagem.');
+        const imagens = await carregarImagensExportacao(item, anexos);
+        try {
+            await document.fonts.ready;
+            const canvas = document.createElement('canvas');
+            const largura = 1200;
+            const margem = 84;
+            const larguraTexto = largura - margem * 2;
+            canvas.width = largura;
+            let ctx = canvas.getContext('2d');
+            if (!ctx) throw new Error('Este navegador não permite criar a imagem.');
 
-        const fonteTitulo = '600 46px Geist, Arial, sans-serif';
-        const fonteMeta = '400 22px Geist, Arial, sans-serif';
-        const fonteRotulo = '600 23px Geist, Arial, sans-serif';
-        const fonteTexto = '400 26px Geist, Arial, sans-serif';
-        const titulo = quebrarTexto(ctx, item.titulo, larguraTexto, fonteTitulo);
-        const meta = quebrarTexto(
-            ctx,
-            `${categoryLabel(item.categoria)} | ${dataLegivel(item.data_ocorrencia)} | ${item.autor_nome || 'Pessoa do laboratório'}`,
-            larguraTexto,
-            fonteMeta
-        );
-        const blocos = [
-            ['O que aconteceu', item.contexto],
-            ['O que aprendemos', item.aprendizado],
-            ...(item.acao_recomendada ? [['Recomendação', item.acao_recomendada]] : []),
-            ['Vínculos', [
-                item.processo_nome ? `Processo: ${item.processo_nome}` : '',
-                item.equipamento_nome ? `Equipamento: ${item.equipamento_nome}` : '',
-            ].filter(Boolean).join(' | ') || 'Sem vínculos relacionados.'],
-            ['Palavras-chave', Array.isArray(item.tags) && item.tags.length ? item.tags.join(', ') : 'Nenhuma'],
-            ['Arquivos de apoio', anexos.length ? anexos.map(anexo => `${anexo.nome_arquivo} (${anexo.tipo})`).join(', ') : 'Nenhum arquivo anexado.'],
-        ].map(([rotulo, texto]) => ({
-            rotulo,
-            linhas: quebrarTexto(ctx, texto, larguraTexto, fonteTexto),
-        }));
+            const fonteTitulo = '600 46px Geist, Arial, sans-serif';
+            const fonteMeta = '400 22px Geist, Arial, sans-serif';
+            const fonteRotulo = '600 23px Geist, Arial, sans-serif';
+            const fonteTexto = '400 26px Geist, Arial, sans-serif';
+            const titulo = quebrarTexto(ctx, item.titulo, larguraTexto, fonteTitulo);
+            const meta = quebrarTexto(
+                ctx,
+                `${categoryLabel(item.categoria)} | ${dataLegivel(item.data_ocorrencia)} | ${item.autor_nome || 'Pessoa do laboratório'}`,
+                larguraTexto,
+                fonteMeta
+            );
+            const outrosAnexos = anexos.filter(anexo => anexo.tipo !== 'imagem');
+            const blocos = [
+                ['O que aconteceu', item.contexto],
+                ['O que aprendemos', item.aprendizado],
+                ...(item.acao_recomendada ? [['Recomendação', item.acao_recomendada]] : []),
+                ['Vínculos', [
+                    item.processo_nome ? `Processo: ${item.processo_nome}` : '',
+                    item.equipamento_nome ? `Equipamento: ${item.equipamento_nome}` : '',
+                ].filter(Boolean).join(' | ') || 'Sem vínculos relacionados.'],
+                ['Palavras-chave', Array.isArray(item.tags) && item.tags.length ? item.tags.join(', ') : 'Nenhuma'],
+                ['Outros arquivos', outrosAnexos.length
+                    ? outrosAnexos.map(anexo => `${anexo.nome_arquivo} (${anexo.tipo})`).join(', ')
+                    : 'Nenhum outro arquivo anexado.'],
+            ].map(([rotulo, texto]) => ({
+                rotulo,
+                linhas: quebrarTexto(ctx, texto, larguraTexto, fonteTexto),
+            }));
+            const imagensDimensionadas = imagens.map(({ anexo, image }) => {
+                const escala = Math.min(larguraTexto / image.naturalWidth, 850 / image.naturalHeight, 1);
+                return {
+                    anexo,
+                    image,
+                    largura: image.naturalWidth * escala,
+                    altura: image.naturalHeight * escala,
+                    legenda: quebrarTexto(ctx, anexo.nome_arquivo, larguraTexto - 32, fonteMeta),
+                };
+            });
 
-        let altura = margem + titulo.length * 58 + 28 + meta.length * 32 + 28;
-        blocos.forEach((bloco) => { altura += 34 + bloco.linhas.length * 39 + 32; });
-        altura += margem;
-        canvas.height = altura;
-        ctx = canvas.getContext('2d');
-
-        const estilos = window.getComputedStyle(document.documentElement);
-        const corTexto = estilos.getPropertyValue('--text-primary').trim() || '#172522';
-        const corSuave = estilos.getPropertyValue('--text-muted').trim() || '#5b6864';
-        const corMarca = estilos.getPropertyValue('--accent-brand').trim() || '#347b70';
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(0, 0, largura, altura);
-
-        let y = margem;
-        ctx.fillStyle = corMarca;
-        ctx.fillRect(margem - 20, y, 6, 48);
-        ctx.fillStyle = corTexto;
-        ctx.font = fonteTitulo;
-        titulo.forEach((linha) => { ctx.fillText(linha, margem, y + 42); y += 58; });
-        y += 14;
-        ctx.fillStyle = corSuave;
-        ctx.font = fonteMeta;
-        meta.forEach((linha) => { ctx.fillText(linha, margem, y + 22); y += 32; });
-        y += 12;
-
-        blocos.forEach((bloco) => {
-            ctx.fillStyle = corMarca;
-            ctx.fillRect(margem, y, 4, 25);
-            ctx.fillStyle = corTexto;
-            ctx.font = fonteRotulo;
-            ctx.fillText(bloco.rotulo, margem + 16, y + 21);
-            y += 34;
-            ctx.fillStyle = corTexto;
-            ctx.font = fonteTexto;
-            for (const linha of bloco.linhas) {
-                ctx.fillText(linha, margem, y + 26);
-                y += 39;
+            let altura = margem + titulo.length * 58 + 28 + meta.length * 32 + 40;
+            blocos.forEach((bloco) => { altura += 34 + bloco.linhas.length * 39 + 28; });
+            if (imagensDimensionadas.length) {
+                altura += 40;
+                imagensDimensionadas.forEach((imagem) => {
+                    altura += 28 + imagem.legenda.length * 30 + imagem.altura + 36;
+                });
             }
-            y += 32;
-        });
+            altura += margem;
+            canvas.height = altura;
+            ctx = canvas.getContext('2d');
 
-        ctx.fillStyle = corSuave;
-        ctx.font = fonteMeta;
-        ctx.fillText('SGCI | Lições aprendidas', margem, altura - 30);
-        const mime = formato === 'png' ? 'image/png' : 'image/jpeg';
-        const blob = await new Promise((resolve) => canvas.toBlob(resolve, mime, 0.92));
-        if (!blob) throw new Error(`Não foi possível gerar a imagem ${formato.toUpperCase()}.`);
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        const nome = item.titulo.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase();
-        link.href = url;
-        link.download = `${nome || `licao-${item.id}`}.${formato}`;
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
-        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+            const corTexto = '#172522';
+            const corSuave = '#52615c';
+            const corMarca = '#246a60';
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, largura, altura);
+
+            let y = margem;
+            ctx.fillStyle = corMarca;
+            ctx.fillRect(margem - 20, y, 6, 48);
+            ctx.fillStyle = corTexto;
+            ctx.font = fonteTitulo;
+            titulo.forEach((linha) => { ctx.fillText(linha, margem, y + 42); y += 58; });
+            y += 14;
+            ctx.fillStyle = corSuave;
+            ctx.font = fonteMeta;
+            meta.forEach((linha) => { ctx.fillText(linha, margem, y + 22); y += 32; });
+            y += 14;
+            ctx.fillStyle = corMarca;
+            ctx.fillRect(margem, y, larguraTexto, 3);
+            y += 26;
+
+            blocos.forEach((bloco) => {
+                ctx.fillStyle = corMarca;
+                ctx.fillRect(margem, y, 4, 25);
+                ctx.fillStyle = corTexto;
+                ctx.font = fonteRotulo;
+                ctx.fillText(bloco.rotulo, margem + 16, y + 21);
+                y += 34;
+                ctx.fillStyle = corTexto;
+                ctx.font = fonteTexto;
+                for (const linha of bloco.linhas) {
+                    ctx.fillText(linha, margem, y + 26);
+                    y += 39;
+                }
+                y += 28;
+            });
+
+            if (imagensDimensionadas.length) {
+                ctx.fillStyle = corMarca;
+                ctx.fillRect(margem, y, 4, 25);
+                ctx.fillStyle = corTexto;
+                ctx.font = fonteRotulo;
+                ctx.fillText('Imagens anexadas', margem + 16, y + 21);
+                y += 40;
+                imagensDimensionadas.forEach((imagem) => {
+                    ctx.font = fonteMeta;
+                    ctx.fillStyle = corSuave;
+                    imagem.legenda.forEach((linha) => {
+                        ctx.fillText(linha, margem, y + 20);
+                        y += 30;
+                    });
+                    y += 6;
+                    ctx.strokeStyle = '#d5ddda';
+                    ctx.lineWidth = 2;
+                    ctx.strokeRect(margem, y, larguraTexto, imagem.altura + 20);
+                    ctx.drawImage(
+                        imagem.image,
+                        margem + (larguraTexto - imagem.largura) / 2,
+                        y + 10,
+                        imagem.largura,
+                        imagem.altura
+                    );
+                    y += imagem.altura + 36;
+                });
+            }
+
+            ctx.fillStyle = corSuave;
+            ctx.font = fonteMeta;
+            ctx.fillText('SGCI | Lições aprendidas', margem, altura - 30);
+            const mime = formato === 'png' ? 'image/png' : 'image/jpeg';
+            const blob = await new Promise((resolve) => canvas.toBlob(resolve, mime, 0.92));
+            if (!blob) throw new Error(`Não foi possível gerar a imagem ${formato.toUpperCase()}.`);
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            const nome = String(item.titulo || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase();
+            link.href = url;
+            link.download = `${nome || `licao-${item.id}`}.${formato}`;
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+        } finally {
+            liberarImagensExportacao(imagens);
+        }
     }
 
     function limparFormulario() {
@@ -929,7 +1049,7 @@
             fecharDetalhe(false);
             preencherEdicao(item);
         });
-        detailModal.addEventListener('click', (event) => {
+        detailModal.addEventListener('click', async (event) => {
             if (event.target === detailModal) {
                 fecharDetalhe();
                 return;
@@ -942,16 +1062,18 @@
             const exportButton = event.target.closest('[data-lesson-export]');
             if (!exportButton || !detalheSelecionado) return;
             const format = exportButton.dataset.lessonExport;
+            exportButton.disabled = true;
             try {
                 if (format === 'pdf') {
-                    exportarPdf(detalheSelecionado, anexosDetalhe);
+                    await exportarPdf(detalheSelecionado, anexosDetalhe);
                 } else {
-                    exportarImagem(detalheSelecionado, anexosDetalhe, format)
-                        .then(() => window.UI.showToast(`${format.toUpperCase()} baixado.`, 'success'))
-                        .catch(error => window.UI.showToast(error.message || 'Não foi possível gerar a imagem.', 'error'));
+                    await exportarImagem(detalheSelecionado, anexosDetalhe, format);
+                    window.UI.showToast(`${format.toUpperCase()} baixado.`, 'success');
                 }
             } catch (error) {
                 window.UI.showToast(error.message || 'Não foi possível exportar a lição.', 'error');
+            } finally {
+                exportButton.disabled = false;
             }
         });
         detailModal.addEventListener('keydown', (event) => {
