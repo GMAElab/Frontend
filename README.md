@@ -30,6 +30,7 @@
 | Trabalho | **Tarefas** | Atribuir, acompanhar, revisar e arquivar tarefas da equipe |
 | Trabalho | **Planejamento mensal** | Relato mensal por tópico (PTA), aprovação e síntese por IA |
 | Trabalho | **Processos de P&D** | Catálogo de processos e rotas laboratoriais, integrado aos cadastros da API |
+| Pesquisa | **Lições aprendidas** | Registro compartilhado de aprendizados, recomendações e contexto de processos/equipamentos |
 | Laboratório | **Equipamentos** | Inventário de ativos e **agenda de uso** (calendário) |
 | Laboratório | **Insumos** | Reagentes, EPIs e vidrarias por lote, com GHS, FDS, NR-20 e produtos controlados |
 | Laboratório | **POPs** | Procedimentos com controle de revisões, Word e geração por IA |
@@ -114,6 +115,11 @@ Controle de reagentes, EPIs, vidrarias e utilidades, adequado às normas **NR-26
 * **Conclusão com registro:** resultado, desfecho (atingido, parcial, não atingido, inconclusivo) e lições aprendidas.
 * **Acervo:** as tarefas concluídas ficam disponíveis para todos, com filtro por desfecho e por tag.
 * **E-mails** de atribuição, revisão e devolução.
+
+### Lições aprendidas
+* **Registro rápido e compartilhado** de observações quase diárias, com contexto, aprendizado, recomendação, categoria, data e palavras-chave.
+* **Busca e filtro por assunto**, com vínculo opcional a um processo de P&D ou equipamento.
+* **Autoria e histórico preservados:** cada pessoa edita e arquiva as próprias lições; coordenação e administração podem moderar e restaurar registros arquivados.
 
 ### Artigos
 * **Busca científica unificada** nas bases **Scopus** e **OpenAlex**, com remoção de duplicados por DOI e título, filtro por ano e ordenação. Busca direta por DOI.

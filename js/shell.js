@@ -84,7 +84,7 @@
 
     const ICONE_DA_VIEW = {
         inicio: 'home', equipments: 'microscope', processes: 'flask', pops: 'file-text',
-        rspace: 'layers', insumos: 'package', pta: 'calendar', tarefas: 'check-square', articles: 'book-open', admin: 'shield',
+        rspace: 'layers', insumos: 'package', pta: 'calendar', tarefas: 'check-square', articles: 'book-open', lessons: 'lightbulb', admin: 'shield',
     };
 
     function comandos() {
