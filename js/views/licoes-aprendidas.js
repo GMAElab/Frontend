@@ -1,6 +1,10 @@
 (function () {
     const API = '/lessons/';
     const LIMIT = 20;
+    const MAX_ANEXOS = 8;
+    const EXTENSOES_IMAGEM = new Set(['png', 'jpg', 'jpeg', 'gif', 'webp']);
+    const EXTENSOES_VIDEO = new Set(['mp4', 'mov', 'webm']);
+    const EXTENSOES_ARQUIVO = new Set(['pdf', 'doc', 'docx', 'xls', 'xlsx', 'csv', 'txt', 'json', 'xml', 'zip']);
     const ETAPAS = ['lesson-step-context', 'lesson-step-learning', 'lesson-step-application'];
     const CATEGORIAS = [
         ['processo', 'Processo'],
@@ -25,6 +29,12 @@
     let carregando = false;
     let carregarNovamente = false;
     let etapaAtual = 0;
+    let anexosExistentes = 0;
+    let licoesCarregadas = new Map();
+    let detalheSelecionado = null;
+    let detalheOrigem = null;
+    let anexosDetalhe = [];
+    let pedidoDetalhe = 0;
 
     function usuarioAtual() {
         try { return JSON.parse(localStorage.getItem('user_data') || '{}'); }
@@ -132,6 +142,12 @@
                                         <label for="lesson-tags">Palavras-chave <span class="text-muted">(separadas por vírgula)</span></label>
                                         <input class="form-control" id="lesson-tags" name="tags" maxlength="240" placeholder="ex.: preparação, repetibilidade">
                                     </div>
+                                    <div class="input-group span-2">
+                                        <label for="lesson-files">Arquivos de apoio <span class="text-muted">(opcional)</span></label>
+                                        <input class="form-control" id="lesson-files" type="file" multiple accept=".png,.jpg,.jpeg,.gif,.webp,.mp4,.mov,.webm,.pdf,.doc,.docx,.xls,.xlsx,.csv,.txt,.json,.xml,.zip">
+                                        <span class="help">Até 8 anexos por lição. Imagens: 10 MB; vídeos: 30 MB; documentos e dados: 15 MB cada.</span>
+                                        <div id="lesson-file-list" class="lesson-file-list" aria-live="polite"></div>
+                                    </div>
                                 </div>
                             </div>
 
@@ -145,6 +161,34 @@
                                 </div>
                             </div>
                         </form>
+                    </section>
+                </div>
+
+                <div class="modal-overlay" id="lesson-detail-modal" aria-hidden="true">
+                    <section class="modal-content modal-lg lessons-detail-modal" role="dialog" aria-modal="true" aria-labelledby="lesson-detail-title">
+                        <header class="modal-header">
+                            <div>
+                                <p class="eyebrow">Lição aprendida</p>
+                                <h3 id="lesson-detail-title"></h3>
+                            </div>
+                            <button type="button" class="modal-close" id="lesson-detail-close" aria-label="Fechar detalhes">
+                                <svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"><line x1="5" y1="5" x2="19" y2="19"/><line x1="19" y1="5" x2="5" y2="19"/></svg>
+                            </button>
+                        </header>
+                        <div id="lesson-detail-body" class="lesson-detail-body"></div>
+                        <div class="lesson-export-actions" aria-label="Exportar lição">
+                            <button type="button" class="btn btn-secondary btn-sm" data-lesson-export="pdf">Imprimir / salvar PDF</button>
+                            <button type="button" class="btn btn-secondary btn-sm" data-lesson-export="png">Baixar PNG</button>
+                            <button type="button" class="btn btn-secondary btn-sm" data-lesson-export="jpg">Baixar JPG</button>
+                        </div>
+                        <p class="lesson-export-note">As exportações incluem o conteúdo e os nomes dos anexos. Baixe os arquivos originais separadamente nesta janela.</p>
+                        <footer class="modal-footer split lesson-detail-footer">
+                            <span id="lesson-detail-status" class="text-muted" role="status" aria-live="polite"></span>
+                            <div class="lesson-modal-actions">
+                                <button type="button" class="btn btn-secondary hidden" id="lesson-detail-edit">Editar lição</button>
+                                <button type="button" class="btn btn-secondary" id="lesson-detail-close-bottom">Fechar</button>
+                            </div>
+                        </footer>
                     </section>
                 </div>
 
@@ -164,8 +208,10 @@
     }
 
     function construirCard(item) {
+        licoesCarregadas.set(item.id, item);
+        const quantidadeAnexos = Number(item.anexos_count) || 0;
         const podeEditar = item.autor_id === currentUser.id || eGestor();
-        const actions = [];
+        const actions = [`<button type="button" class="link-btn" data-lesson-action="details" data-lesson-id="${item.id}">Detalhes</button>`];
         if (podeEditar && !item.arquivada_em) {
             actions.push(`<button type="button" class="link-btn" data-lesson-action="edit" data-lesson-id="${item.id}">Editar</button>`);
             actions.push(`<button type="button" class="link-btn danger" data-lesson-action="archive" data-lesson-id="${item.id}">Arquivar</button>`);
@@ -175,6 +221,7 @@
         const links = [
             item.processo_nome ? `<span class="badge">Processo: ${esc(item.processo_nome)}</span>` : '',
             item.equipamento_nome ? `<span class="badge">Equipamento: ${esc(item.equipamento_nome)}</span>` : '',
+            quantidadeAnexos ? `<span class="badge">${quantidadeAnexos} ${quantidadeAnexos === 1 ? 'anexo' : 'anexos'}</span>` : '',
             item.arquivada_em ? '<span class="badge badge-warning">Arquivada</span>' : '',
         ].filter(Boolean).join('');
         const tags = Array.isArray(item.tags) ? item.tags.map(tag => `<span class="badge badge-tag">${esc(tag)}</span>`).join('') : '';
@@ -228,7 +275,10 @@
             if (!response.ok) throw new Error(`Não foi possível carregar as lições (${response.status}).`);
             const items = await response.json();
             total = Number(response.headers.get('X-Total-Count') || items.length);
-            if (!append) feed.innerHTML = '';
+            if (!append) {
+                feed.innerHTML = '';
+                licoesCarregadas = new Map();
+            }
             if (!items.length && !offset) renderizarVazio();
             else feed.insertAdjacentHTML('beforeend', items.map(construirCard).join(''));
             offset += items.length;
@@ -263,6 +313,77 @@
         }
     }
 
+    function tamanhoLegivel(bytes) {
+        if (bytes < 1024) return `${bytes} B`;
+        return bytes >= 1024 * 1024
+            ? `${(bytes / (1024 * 1024)).toFixed(1)} MB`
+            : `${Math.round(bytes / 1024)} KB`;
+    }
+
+    function validarSelecaoArquivos() {
+        const input = document.getElementById('lesson-files');
+        const lista = document.getElementById('lesson-file-list');
+        const files = Array.from(input.files || []);
+        const erros = [];
+
+        if (files.length + anexosExistentes > MAX_ANEXOS) {
+            erros.push(`Cada lição aceita até ${MAX_ANEXOS} anexos.`);
+        }
+        files.forEach((file) => {
+            const extensao = (file.name.split('.').pop() || '').toLowerCase();
+            let limite = 15 * 1024 * 1024;
+            if (EXTENSOES_IMAGEM.has(extensao)) limite = 10 * 1024 * 1024;
+            else if (EXTENSOES_VIDEO.has(extensao)) limite = 30 * 1024 * 1024;
+            else if (!EXTENSOES_ARQUIVO.has(extensao)) {
+                erros.push(`${file.name}: formato não permitido.`);
+                return;
+            }
+            if (file.size > limite) {
+                erros.push(`${file.name}: excede o limite de ${tamanhoLegivel(limite)}.`);
+            }
+        });
+
+        if (erros.length) {
+            input.value = '';
+            lista.innerHTML = '';
+            window.UI.showToast(erros.join(' '), 'warning');
+            return;
+        }
+
+        lista.innerHTML = files.map((file) =>
+            `<span class="lesson-file-chip">${esc(file.name)} <span>${tamanhoLegivel(file.size)}</span></span>`
+        ).join('');
+    }
+
+    async function enviarArquivosSelecionados(licaoId) {
+        const input = document.getElementById('lesson-files');
+        const files = Array.from(input.files || []);
+        const falhas = [];
+        let enviados = 0;
+
+        for (const file of files) {
+            const formData = new FormData();
+            formData.append('file', file);
+            try {
+                const response = await window.api.fetchProtected(`${API}${licaoId}/attachments`, {
+                    method: 'POST',
+                    body: formData,
+                });
+                if (!response.ok) {
+                    const data = await response.json().catch(() => ({}));
+                    throw new Error(data.detail || `Falha no envio (${response.status}).`);
+                }
+                enviados += 1;
+            } catch (error) {
+                falhas.push(`${file.name}: ${error.message || 'falha no envio'}`);
+            }
+        }
+
+        input.value = '';
+        document.getElementById('lesson-file-list').innerHTML = '';
+        return { enviados, falhas };
+    }
+
     function payloadForm() {
         return {
             titulo: document.getElementById('lesson-title').value.trim(),
@@ -277,6 +398,323 @@
         };
     }
 
+    function urlHttpSegura(value) {
+        if (!value) return null;
+        try {
+            const url = new URL(value, window.location.origin);
+            return ['http:', 'https:'].includes(url.protocol) ? url.href : null;
+        } catch (error) {
+            return null;
+        }
+    }
+
+    function htmlAnexo(anexo, podeRemover) {
+        const url = urlHttpSegura(anexo.url);
+        const nome = esc(anexo.nome_arquivo);
+        const tamanho = tamanhoLegivel(Number(anexo.tamanho_bytes) || 0);
+        const remover = podeRemover
+            ? `<button type="button" class="link-btn danger" data-remove-attachment="${Number(anexo.id)}">Remover</button>`
+            : '';
+
+        if (!url) {
+            return `<article class="lesson-attachment"><p>Não foi possível gerar um link seguro para ${nome}.</p>${remover}</article>`;
+        }
+        let preview = `<a class="lesson-attachment-file" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${nome}</a>`;
+        if (anexo.tipo === 'imagem') {
+            preview = `<a class="lesson-attachment-preview" href="${esc(url)}" target="_blank" rel="noopener noreferrer"><img src="${esc(url)}" alt="${nome}" loading="lazy"></a>`;
+        } else if (anexo.tipo === 'video') {
+            preview = `<video class="lesson-attachment-video" controls preload="metadata"><source src="${esc(url)}" type="${esc(anexo.content_type)}">Seu navegador não consegue reproduzir este vídeo.</video>`;
+        }
+        return `<article class="lesson-attachment">
+            ${preview}
+            <div class="lesson-attachment-meta"><span>${nome}</span><span>${tamanho}</span>${remover}</div>
+        </article>`;
+    }
+
+    function renderizarDetalhe(item) {
+        const podeEditar = !item.arquivada_em && (item.autor_id === currentUser.id || eGestor());
+        const vinculos = [
+            item.processo_nome ? `<div><dt>Processo</dt><dd>${esc(item.processo_nome)}</dd></div>` : '',
+            item.equipamento_nome ? `<div><dt>Equipamento</dt><dd>${esc(item.equipamento_nome)}</dd></div>` : '',
+        ].filter(Boolean).join('');
+        const tags = Array.isArray(item.tags) && item.tags.length
+            ? item.tags.map(tag => `<span class="badge badge-tag">${esc(tag)}</span>`).join('')
+            : '<span class="text-muted">Sem palavras-chave</span>';
+        const anexos = anexosDetalhe.length
+            ? anexosDetalhe.map(anexo => htmlAnexo(anexo, podeEditar)).join('')
+            : '<p class="text-muted">Nenhum arquivo foi anexado.</p>';
+
+        document.getElementById('lesson-detail-title').textContent = item.titulo;
+        document.getElementById('lesson-detail-edit').classList.toggle('hidden', !podeEditar);
+        document.getElementById('lesson-detail-body').innerHTML = `
+            <div class="lesson-detail-meta">
+                <span class="badge">${esc(categoryLabel(item.categoria))}</span>
+                <span>${esc(dataLegivel(item.data_ocorrencia))}</span>
+                <span>Registrada por ${esc(item.autor_nome || 'Pessoa do laboratório')}</span>
+                ${item.arquivada_em ? '<span class="badge badge-warning">Arquivada</span>' : ''}
+            </div>
+            <section class="lesson-detail-section"><h4>O que aconteceu</h4><p>${esc(item.contexto)}</p></section>
+            <section class="lesson-detail-section"><h4>O que aprendemos</h4><p>${esc(item.aprendizado)}</p></section>
+            ${item.acao_recomendada ? `<section class="lesson-detail-section"><h4>Recomendação</h4><p>${esc(item.acao_recomendada)}</p></section>` : ''}
+            ${vinculos ? `<dl class="lesson-detail-links">${vinculos}</dl>` : ''}
+            <div class="lesson-entry-tags">${tags}</div>
+            <section class="lesson-detail-section">
+                <h4>Arquivos de apoio <span class="text-muted">(${anexosDetalhe.length})</span></h4>
+                <div class="lesson-attachments">${anexos}</div>
+            </section>`;
+        document.getElementById('lesson-detail-status').textContent = '';
+    }
+
+    async function abrirDetalhe(item) {
+        const requisicao = ++pedidoDetalhe;
+        const modal = document.getElementById('lesson-detail-modal');
+        if (!modal.classList.contains('is-open')) detalheOrigem = document.activeElement;
+        detalheSelecionado = item;
+        anexosDetalhe = [];
+        modal.classList.add('is-open');
+        modal.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+        document.getElementById('lesson-detail-title').textContent = item.titulo;
+        document.getElementById('lesson-detail-edit').classList.add('hidden');
+        document.getElementById('lesson-detail-body').innerHTML = window.UI.loading('Carregando detalhes');
+
+        try {
+            const response = await window.api.fetchProtected(`${API}${item.id}/attachments`);
+            if (!response.ok) {
+                const data = await response.json().catch(() => ({}));
+                throw new Error(data.detail || 'Não foi possível carregar os arquivos da lição.');
+            }
+            const anexos = await response.json();
+            if (requisicao !== pedidoDetalhe) return;
+            anexosDetalhe = anexos;
+            renderizarDetalhe(item);
+        } catch (error) {
+            if (requisicao !== pedidoDetalhe) return;
+            const body = document.getElementById('lesson-detail-body');
+            body.textContent = error.message || 'Não foi possível carregar os detalhes.';
+            document.getElementById('lesson-detail-status').textContent = 'Tente abrir os detalhes novamente.';
+            window.UI.showToast(error.message || 'Não foi possível carregar os detalhes.', 'error');
+        }
+    }
+
+    function fecharDetalhe(restaurarFoco) {
+        pedidoDetalhe += 1;
+        const modal = document.getElementById('lesson-detail-modal');
+        modal.classList.remove('is-open');
+        modal.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
+        detalheSelecionado = null;
+        anexosDetalhe = [];
+        if (restaurarFoco !== false && detalheOrigem && detalheOrigem.isConnected) detalheOrigem.focus();
+        detalheOrigem = null;
+    }
+
+    async function removerAnexoDetalhe(anexoId) {
+        if (!detalheSelecionado) return;
+        const item = detalheSelecionado;
+        const confirmado = await window.UI.confirm('Este arquivo será removido permanentemente da lição.', {
+            title: 'Remover anexo?',
+            danger: true,
+            confirmText: 'Remover',
+        });
+        if (!confirmado || !detalheSelecionado || detalheSelecionado.id !== item.id) return;
+
+        try {
+            const response = await window.api.fetchProtected(
+                `${API}${detalheSelecionado.id}/attachments/${anexoId}`,
+                { method: 'DELETE' }
+            );
+            if (!response.ok) {
+                const data = await response.json().catch(() => ({}));
+                throw new Error(data.detail || 'Não foi possível remover o arquivo.');
+            }
+            window.UI.showToast('Anexo removido.', 'success');
+            await abrirDetalhe(item);
+            await carregar(false);
+        } catch (error) {
+            window.UI.showToast(error.message || 'Não foi possível remover o arquivo.', 'error');
+        }
+    }
+
+    function exportarPdf(item, anexos) {
+        const popup = window.open('', '_blank');
+        if (!popup) throw new Error('O navegador bloqueou a nova janela. Permita pop-ups para imprimir ou salvar em PDF.');
+        const arquivoLista = anexos.length
+            ? anexos.map(anexo => `<li>${esc(anexo.nome_arquivo)} — ${esc(anexo.tipo)}</li>`).join('')
+            : '<li>Nenhum arquivo anexado.</li>';
+        const vinculos = [
+            item.processo_nome ? `<p><strong>Processo relacionado:</strong> ${esc(item.processo_nome)}</p>` : '',
+            item.equipamento_nome ? `<p><strong>Equipamento relacionado:</strong> ${esc(item.equipamento_nome)}</p>` : '',
+        ].join('');
+        popup.document.open();
+        popup.document.write(`<!doctype html>
+            <html lang="pt-BR">
+            <head>
+                <meta charset="utf-8">
+                <meta name="viewport" content="width=device-width, initial-scale=1">
+                <title>${esc(item.titulo)}</title>
+                <style>
+                    @page { size: A4; margin: 18mm; }
+                    * { box-sizing: border-box; }
+                    body { margin: 0; color: #172522; font: 15px/1.6 Arial, sans-serif; }
+                    main { max-width: 760px; margin: 32px auto; }
+                    h1 { margin: 0 0 8px; font-size: 30px; line-height: 1.2; }
+                    h2 { margin: 24px 0 6px; font-size: 16px; }
+                    p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+                    .meta { margin-bottom: 22px; color: #5b6864; font-size: 12px; }
+                    .rule { height: 3px; margin: 20px 0; background: #347b70; }
+                    ul { padding-left: 20px; }
+                    .note { margin-top: 24px; padding-top: 12px; border-top: 1px solid #d5ddda; color: #5b6864; font-size: 12px; }
+                    .print { margin-bottom: 22px; padding: 10px 14px; border: 0; border-radius: 6px; color: white; background: #246a60; font: inherit; cursor: pointer; }
+                    @media print { .print { display: none; } main { margin: 0; } }
+                </style>
+            </head>
+            <body><main>
+                <button class="print" type="button" onclick="window.print()">Imprimir / salvar como PDF</button>
+                <h1>${esc(item.titulo)}</h1>
+                <p class="meta">${esc(categoryLabel(item.categoria))} | ${esc(dataLegivel(item.data_ocorrencia))} | ${esc(item.autor_nome || 'Pessoa do laboratório')}</p>
+                <div class="rule"></div>
+                <h2>O que aconteceu</h2><p>${esc(item.contexto)}</p>
+                <h2>O que aprendemos</h2><p>${esc(item.aprendizado)}</p>
+                ${item.acao_recomendada ? `<h2>Recomendação</h2><p>${esc(item.acao_recomendada)}</p>` : ''}
+                ${vinculos}
+                <h2>Palavras-chave</h2><p>${esc(Array.isArray(item.tags) && item.tags.length ? item.tags.join(', ') : 'Nenhuma')}</p>
+                <h2>Arquivos de apoio</h2><ul>${arquivoLista}</ul>
+                <p class="note">Este resumo registra os nomes dos anexos. Os arquivos originais podem ser abertos ou baixados no portal.</p>
+            </main></body></html>`);
+        popup.document.close();
+        popup.opener = null;
+        popup.focus();
+    }
+
+    function quebrarTexto(ctx, texto, largura, fonte) {
+        ctx.font = fonte;
+        const linhas = [];
+        String(texto || '—').split(/\r?\n/).forEach((paragrafo) => {
+            if (!paragrafo.trim()) {
+                linhas.push('');
+                return;
+            }
+            let linha = '';
+            paragrafo.split(/\s+/).forEach((palavra) => {
+                const partes = [];
+                let parte = '';
+                Array.from(palavra).forEach((caractere) => {
+                    if (parte && ctx.measureText(parte + caractere).width > largura) {
+                        partes.push(parte);
+                        parte = '';
+                    }
+                    parte += caractere;
+                });
+                if (parte) partes.push(parte);
+                partes.forEach((trecho) => {
+                    const tentativa = linha ? `${linha} ${trecho}` : trecho;
+                    if (ctx.measureText(tentativa).width > largura && linha) {
+                        linhas.push(linha);
+                        linha = trecho;
+                    } else {
+                        linha = tentativa;
+                    }
+                });
+            });
+            if (linha) linhas.push(linha);
+        });
+        return linhas.length ? linhas : ['—'];
+    }
+
+    async function exportarImagem(item, anexos, formato) {
+        const canvas = document.createElement('canvas');
+        const largura = 1200;
+        const margem = 84;
+        const larguraTexto = largura - margem * 2;
+        canvas.width = largura;
+        let ctx = canvas.getContext('2d');
+        if (!ctx) throw new Error('Este navegador não permite criar a imagem.');
+
+        const fonteTitulo = '600 46px Geist, Arial, sans-serif';
+        const fonteMeta = '400 22px Geist, Arial, sans-serif';
+        const fonteRotulo = '600 23px Geist, Arial, sans-serif';
+        const fonteTexto = '400 26px Geist, Arial, sans-serif';
+        const titulo = quebrarTexto(ctx, item.titulo, larguraTexto, fonteTitulo);
+        const meta = quebrarTexto(
+            ctx,
+            `${categoryLabel(item.categoria)} | ${dataLegivel(item.data_ocorrencia)} | ${item.autor_nome || 'Pessoa do laboratório'}`,
+            larguraTexto,
+            fonteMeta
+        );
+        const blocos = [
+            ['O que aconteceu', item.contexto],
+            ['O que aprendemos', item.aprendizado],
+            ...(item.acao_recomendada ? [['Recomendação', item.acao_recomendada]] : []),
+            ['Vínculos', [
+                item.processo_nome ? `Processo: ${item.processo_nome}` : '',
+                item.equipamento_nome ? `Equipamento: ${item.equipamento_nome}` : '',
+            ].filter(Boolean).join(' | ') || 'Sem vínculos relacionados.'],
+            ['Palavras-chave', Array.isArray(item.tags) && item.tags.length ? item.tags.join(', ') : 'Nenhuma'],
+            ['Arquivos de apoio', anexos.length ? anexos.map(anexo => `${anexo.nome_arquivo} (${anexo.tipo})`).join(', ') : 'Nenhum arquivo anexado.'],
+        ].map(([rotulo, texto]) => ({
+            rotulo,
+            linhas: quebrarTexto(ctx, texto, larguraTexto, fonteTexto),
+        }));
+
+        let altura = margem + titulo.length * 58 + 28 + meta.length * 32 + 28;
+        blocos.forEach((bloco) => { altura += 34 + bloco.linhas.length * 39 + 32; });
+        altura += margem;
+        canvas.height = altura;
+        ctx = canvas.getContext('2d');
+
+        const estilos = window.getComputedStyle(document.documentElement);
+        const corTexto = estilos.getPropertyValue('--text-primary').trim() || '#172522';
+        const corSuave = estilos.getPropertyValue('--text-muted').trim() || '#5b6864';
+        const corMarca = estilos.getPropertyValue('--accent-brand').trim() || '#347b70';
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, largura, altura);
+
+        let y = margem;
+        ctx.fillStyle = corMarca;
+        ctx.fillRect(margem - 20, y, 6, 48);
+        ctx.fillStyle = corTexto;
+        ctx.font = fonteTitulo;
+        titulo.forEach((linha) => { ctx.fillText(linha, margem, y + 42); y += 58; });
+        y += 14;
+        ctx.fillStyle = corSuave;
+        ctx.font = fonteMeta;
+        meta.forEach((linha) => { ctx.fillText(linha, margem, y + 22); y += 32; });
+        y += 12;
+
+        blocos.forEach((bloco) => {
+            ctx.fillStyle = corMarca;
+            ctx.fillRect(margem, y, 4, 25);
+            ctx.fillStyle = corTexto;
+            ctx.font = fonteRotulo;
+            ctx.fillText(bloco.rotulo, margem + 16, y + 21);
+            y += 34;
+            ctx.fillStyle = corTexto;
+            ctx.font = fonteTexto;
+            for (const linha of bloco.linhas) {
+                ctx.fillText(linha, margem, y + 26);
+                y += 39;
+            }
+            y += 32;
+        });
+
+        ctx.fillStyle = corSuave;
+        ctx.font = fonteMeta;
+        ctx.fillText('SGCI | Lições aprendidas', margem, altura - 30);
+        const mime = formato === 'png' ? 'image/png' : 'image/jpeg';
+        const blob = await new Promise((resolve) => canvas.toBlob(resolve, mime, 0.92));
+        if (!blob) throw new Error(`Não foi possível gerar a imagem ${formato.toUpperCase()}.`);
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        const nome = item.titulo.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase();
+        link.href = url;
+        link.download = `${nome || `licao-${item.id}`}.${formato}`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
     function limparFormulario() {
         const form = document.getElementById('lessons-form');
         form.reset();
@@ -284,6 +722,8 @@
         document.getElementById('lessons-form-title').textContent = 'Nova lição aprendida';
         document.getElementById('lesson-submit').textContent = 'Registrar lição';
         document.getElementById('lesson-form-feedback').textContent = '';
+        document.getElementById('lesson-file-list').innerHTML = '';
+        anexosExistentes = 0;
         editandoId = null;
         ativarEtapa(0);
         const modal = document.getElementById('lesson-modal');
@@ -358,7 +798,23 @@
                 const data = await response.json().catch(() => ({}));
                 throw new Error(data.detail || 'Não foi possível salvar a lição.');
             }
-            window.UI.showToast(editandoId ? 'Lição atualizada.' : 'Lição registrada.', 'success');
+            const salva = await response.json();
+            const resultadoAnexos = await enviarArquivosSelecionados(salva.id);
+            if (resultadoAnexos.falhas.length) {
+                editandoId = salva.id;
+                anexosExistentes = (Number(salva.anexos_count) || 0) + resultadoAnexos.enviados;
+                document.getElementById('lessons-form-title').textContent = 'Editar lição aprendida';
+                document.getElementById('lesson-submit').textContent = 'Salvar alterações';
+                const mensagem = `Lição salva. Não foi possível enviar: ${resultadoAnexos.falhas.join('; ')}. Selecione novamente os arquivos que falharam.`;
+                document.getElementById('lesson-form-feedback').textContent = mensagem;
+                window.UI.showToast('A lição foi salva, mas alguns anexos não foram enviados.', 'warning');
+                await carregar(false);
+                return;
+            }
+            const mensagemSucesso = resultadoAnexos.enviados
+                ? (editandoId ? 'Lição e anexos atualizados.' : 'Lição e anexos registrados.')
+                : (editandoId ? 'Lição atualizada.' : 'Lição registrada.');
+            window.UI.showToast(mensagemSucesso, 'success');
             limparFormulario();
             await carregar(false);
         } catch (error) {
@@ -372,6 +828,7 @@
         await referenciasCarregadas;
         limparFormulario();
         editandoId = item.id;
+        anexosExistentes = Number(item.anexos_count) || 0;
         document.getElementById('lesson-title').value = item.titulo || '';
         document.getElementById('lesson-category').value = item.categoria || 'outro';
         document.getElementById('lesson-context').value = item.contexto || '';
@@ -391,6 +848,12 @@
         const id = Number(button.dataset.lessonId);
         const action = button.dataset.lessonAction;
         if (!Number.isInteger(id) || id < 1) return;
+        if (action === 'details') {
+            const item = licoesCarregadas.get(id);
+            if (item) abrirDetalhe(item);
+            else window.UI.showToast('Atualize a lista e tente abrir a lição novamente.', 'warning');
+            return;
+        }
         if (action === 'edit') {
             try {
                 const response = await window.api.fetchProtected(`${API}${id}`);
@@ -442,6 +905,7 @@
             limparFormulario();
             abrirModal();
         });
+        document.getElementById('lesson-files').addEventListener('change', validarSelecaoArquivos);
         document.getElementById('lesson-close').addEventListener('click', limparFormulario);
         document.getElementById('lesson-cancel').addEventListener('click', limparFormulario);
         document.getElementById('lesson-previous').addEventListener('click', () => ativarEtapa(etapaAtual - 1));
@@ -455,6 +919,43 @@
         });
         modal.addEventListener('keydown', (event) => {
             if (event.key === 'Escape' && modal.classList.contains('is-open')) limparFormulario();
+        });
+        const detailModal = document.getElementById('lesson-detail-modal');
+        document.getElementById('lesson-detail-close').addEventListener('click', () => fecharDetalhe());
+        document.getElementById('lesson-detail-close-bottom').addEventListener('click', () => fecharDetalhe());
+        document.getElementById('lesson-detail-edit').addEventListener('click', () => {
+            const item = detalheSelecionado;
+            if (!item) return;
+            fecharDetalhe(false);
+            preencherEdicao(item);
+        });
+        detailModal.addEventListener('click', (event) => {
+            if (event.target === detailModal) {
+                fecharDetalhe();
+                return;
+            }
+            const removeButton = event.target.closest('[data-remove-attachment]');
+            if (removeButton) {
+                removerAnexoDetalhe(Number(removeButton.dataset.removeAttachment));
+                return;
+            }
+            const exportButton = event.target.closest('[data-lesson-export]');
+            if (!exportButton || !detalheSelecionado) return;
+            const format = exportButton.dataset.lessonExport;
+            try {
+                if (format === 'pdf') {
+                    exportarPdf(detalheSelecionado, anexosDetalhe);
+                } else {
+                    exportarImagem(detalheSelecionado, anexosDetalhe, format)
+                        .then(() => window.UI.showToast(`${format.toUpperCase()} baixado.`, 'success'))
+                        .catch(error => window.UI.showToast(error.message || 'Não foi possível gerar a imagem.', 'error'));
+                }
+            } catch (error) {
+                window.UI.showToast(error.message || 'Não foi possível exportar a lição.', 'error');
+            }
+        });
+        detailModal.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && detailModal.classList.contains('is-open')) fecharDetalhe();
         });
         document.getElementById('lessons-form').addEventListener('submit', enviarFormulario);
         document.getElementById('lessons-feed').addEventListener('click', (event) => {
