@@ -44,12 +44,12 @@ function renderAdminPanel() {
     const container = document.getElementById('dynamic-content');
     const user = adminUser();
     const modules = [
-        ['overview', 'activity', 'Visão geral'],
-        ['users', 'users', 'Usuários'],
-        ['lab', 'microscope', 'Laboratório'],
-        ['pd', 'flask', 'P&D'],
-        ['audit', 'shield', 'Auditoria'],
-        ['security', 'lock', 'Segurança'],
+        ['overview', 'activity', 'Visão geral', 'Estado do sistema e prioridades'],
+        ['users', 'users', 'Usuários', 'Acessos, papéis e contas'],
+        ['lab', 'microscope', 'Laboratório', 'Equipamentos e POPs'],
+        ['pd', 'flask', 'P&D', 'Processos e planejamento'],
+        ['audit', 'shield', 'Auditoria', 'Histórico e responsabilidades'],
+        ['security', 'lock', 'Segurança', 'Políticas e proteção'],
     ];
 
     container.innerHTML = `
@@ -72,13 +72,30 @@ function renderAdminPanel() {
                     <button type="button" class="btn btn-primary" onclick="abrirSetup2FA()">Configurar 2FA</button>
                 </section>` : ''}
 
-            <nav class="admin-nav" aria-label="Módulos administrativos">
-                ${modules.map(([key, icon, label]) => `
-                    <button type="button" data-admin-module="${key}" class="${adminState.module === key ? 'active' : ''}">
-                        ${window.Icon(icon, { size: 15 })}${label}
-                    </button>`).join('')}
-            </nav>
-            <div id="admin-module-area"></div>
+            <div class="admin-workbench">
+                <aside class="admin-module-rail" aria-label="Módulos administrativos">
+                    <div class="admin-module-rail-head">
+                        <span>Área administrativa</span>
+                        <strong>6 módulos</strong>
+                    </div>
+                    <nav class="admin-nav">
+                        ${modules.map(([key, icon, label, description]) => `
+                            <button type="button" data-admin-module="${key}" class="${adminState.module === key ? 'active' : ''}">
+                                <span class="admin-nav-icon">${window.Icon(icon, { size: 17 })}</span>
+                                <span class="admin-nav-copy">
+                                    <strong>${label}</strong>
+                                    <small>${description}</small>
+                                </span>
+                                <span class="admin-nav-arrow">${window.Icon('arrow-right', { size: 14 })}</span>
+                            </button>`).join('')}
+                    </nav>
+                    <div class="admin-module-rail-foot">
+                        <span>Ambiente</span>
+                        <strong>Governança ativa</strong>
+                    </div>
+                </aside>
+                <div class="admin-module-stage" id="admin-module-area"></div>
+            </div>
         </div>`;
 
     container.querySelectorAll('[data-admin-module]').forEach((button) => {
