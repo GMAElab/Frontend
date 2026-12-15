@@ -42,79 +42,38 @@ function routerAdmin() {
 
 function renderAdminPanel() {
     const container = document.getElementById('dynamic-content');
-    const user = adminUser();
-    const moduleGroups = [
-        ['Trabalho', [
-            ['overview', 'activity', 'Visão geral', 'Estado do sistema e prioridades'],
-            ['users', 'users', 'Usuários', 'Acessos, papéis e contas'],
-        ]],
-        ['Laboratório', [
-            ['lab', 'microscope', 'Laboratório', 'Equipamentos e POPs'],
-        ]],
-        ['Pesquisa', [
-            ['pd', 'flask', 'P&D', 'Processos e planejamento'],
-            ['audit', 'shield', 'Auditoria', 'Histórico e responsabilidades'],
-            ['security', 'lock', 'Segurança', 'Políticas e proteção'],
-        ]],
+    const modules = [
+        ['overview', 'activity', 'Visão geral', 'Estado do sistema, prioridades e integrações.'],
+        ['users', 'users', 'Usuários', 'Pedidos de cadastro, cargos, senhas e bloqueios.'],
+        ['lab', 'microscope', 'Laboratório', 'Equipamentos e POPs cadastrados.'],
+        ['pd', 'flask', 'P&D e planejamento', 'Processos e tópicos de pesquisa.'],
+        ['audit', 'shield', 'Auditoria', 'Quem alterou o quê, e quando.'],
+        ['security', 'lock', 'Segurança', 'Proteção da conta e políticas administrativas.'],
     ];
 
     container.innerHTML = `
-        <div class="admin-console">
-            <header class="page-head fade-in">
-                <div>
-                    <p class="eyebrow">centro de governança</p>
-                    <h1>Administração</h1>
-                    <p class="lede">Controle acessos, acompanhe o sistema e preserve a trilha de decisões.</p>
-                </div>
-            </header>
-
-            ${!user.is_2fa_enabled ? `
-                <section class="admin-security-banner" role="alert">
-                    <span class="admin-banner-icon">${window.Icon('lock', { size: 22 })}</span>
-                    <div>
-                        <h3>Ative a autenticação em duas etapas</h3>
-                        <p>Contas administrativas ficam bloqueadas para operações sensíveis até concluir esta configuração.</p>
-                    </div>
-                    <button type="button" class="btn btn-primary" onclick="abrirSetup2FA()">Configurar 2FA</button>
-                </section>` : ''}
-
-            <div class="admin-workbench">
-                <aside class="admin-module-rail" aria-label="Módulos administrativos">
-                    <div class="admin-module-rail-head">
-                        <span>Área administrativa</span>
-                        <strong>6 módulos</strong>
-                    </div>
-                    <nav class="admin-nav">
-                        ${moduleGroups.map(([groupName, modules]) => `
-                            <section class="admin-nav-group" aria-labelledby="admin-group-${groupName.toLowerCase()}">
-                                <h2 class="admin-nav-group-title" id="admin-group-${groupName.toLowerCase()}">${groupName}</h2>
-                                <div class="admin-nav-items">
-                                    ${modules.map(([key, icon, label, description]) => `
-                                        <button type="button" data-admin-module="${key}" class="${adminState.module === key ? 'active' : ''}">
-                                            <span class="admin-nav-icon">${window.Icon(icon, { size: 17 })}</span>
-                                            <span class="admin-nav-copy">
-                                                <strong>${label}</strong>
-                                                <small>${description}</small>
-                                            </span>
-                                            <span class="admin-nav-arrow">${window.Icon('arrow-right', { size: 14 })}</span>
-                                        </button>`).join('')}
-                                </div>
-                            </section>`).join('')}
-                    </nav>
-                    <div class="admin-module-rail-foot">
-                        <span>Ambiente</span>
-                        <strong>Governança ativa</strong>
-                    </div>
-                </aside>
-                <div class="admin-module-stage" id="admin-module-area"></div>
+        <header class="page-head fade-in">
+            <div>
+                <p class="eyebrow">sistema</p>
+                <h1>Administração</h1>
+                <p class="lede">Governança de acessos, ativos laboratoriais, processos de P&amp;D e trilha de auditoria.</p>
             </div>
-        </div>`;
+        </header>
 
-    container.querySelectorAll('[data-admin-module]').forEach((button) => {
-        button.addEventListener('click', () => openAdminModule(button.dataset.adminModule));
-    });
+        <ul class="index-list fade-in" id="admin-index">
+            ${modules.map(([key, icon, label, description], index) => `
+                <li>
+                    <button type="button" class="index-row" onclick="openAdminModule('${key}')">
+                        <span class="n">${String(index + 1).padStart(2, '0')}</span>
+                        <span class="ic">${window.Icon(icon, { size: 15 })}</span>
+                        <span class="t">${label}</span>
+                        <span class="d">${description}</span>
+                        <span class="go">${window.Icon('arrow-right', { size: 16 })}</span>
+                    </button>
+                </li>`).join('')}
+        </ul>
 
-    openAdminModule(adminState.module || 'overview');
+        <div id="admin-module-area"></div>`;
 }
 
 window.openAdminModule = function(module) {
@@ -122,17 +81,35 @@ window.openAdminModule = function(module) {
     if (!area) return;
 
     adminState.module = module;
-    document.querySelectorAll('[data-admin-module]').forEach((button) => {
-        button.classList.toggle('active', button.dataset.adminModule === module);
-    });
+    const index = document.getElementById('admin-index');
+    if (index) index.classList.add('hidden');
 
-    if (module === 'overview') loadAdminOverview(area);
-    else if (module === 'users') renderUsersModule(area);
-    else if (module === 'lab') renderLabModule(area);
-    else if (module === 'pd') renderPdModule(area);
-    else if (module === 'audit') renderAuditModule(area);
-    else if (module === 'security') renderSecurityModule(area);
+    area.innerHTML = `
+        <div class="section-head fade-in">
+            <h3 class="module-title">${adminModuleTitle(module)}</h3>
+            <button type="button" class="link-btn muted" onclick="renderAdminPanel()">${window.Icon('arrow-left', { size: 14 })} Todos os módulos</button>
+        </div>
+        <div id="module-subcontent" class="fade-in"></div>`;
+
+    const subcontent = document.getElementById('module-subcontent');
+    if (module === 'overview') loadAdminOverview(subcontent);
+    else if (module === 'users') renderUsersModule(subcontent);
+    else if (module === 'lab') renderLabModule(subcontent);
+    else if (module === 'pd') renderPdModule(subcontent);
+    else if (module === 'audit') renderAuditModule(subcontent);
+    else if (module === 'security') renderSecurityModule(subcontent);
 };
+
+function adminModuleTitle(module) {
+    return {
+        overview: 'Visão geral',
+        users: 'Gestão de Usuários',
+        lab: 'Gestão do Laboratório',
+        pd: 'Gestão de P&D',
+        audit: 'Logs de Auditoria',
+        security: 'Segurança',
+    }[module] || 'Gestão';
+}
 
 async function adminJson(endpoint, options = {}) {
     const response = await window.api.fetchProtected(endpoint, options);
