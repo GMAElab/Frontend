@@ -173,6 +173,9 @@ Gerado em: ${new Date().toLocaleString('pt-BR')}
             let userAtual = JSON.parse(localStorage.getItem('user_data'));
             userAtual.is_2fa_enabled = true;
             localStorage.setItem('user_data', JSON.stringify(userAtual));
+            if (document.querySelector('[data-view="admin"]')?.classList.contains('active') && window.routerAdmin) {
+                window.routerAdmin();
+            }
 
         } else {
             UI.showToast(data.detail || 'Código incorreto. Tente novamente.', 'error');
