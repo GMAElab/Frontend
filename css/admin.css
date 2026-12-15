@@ -86,8 +86,27 @@
 
 .admin-nav {
     display: grid;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-2);
+}
+
+.admin-nav-group {
+    min-width: 0;
+}
+
+.admin-nav-group-title {
+    margin: 0 8px 6px;
+    color: var(--text-muted);
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    line-height: 1.2;
+    text-transform: uppercase;
+}
+
+.admin-nav-items {
+    display: grid;
     gap: 2px;
-    padding: var(--space-2);
 }
 
 .admin-nav button {
@@ -96,7 +115,7 @@
     grid-template-columns: 28px minmax(0, 1fr) 14px;
     align-items: center;
     gap: var(--space-2);
-    min-height: 58px;
+    min-height: 54px;
     padding: 8px 8px;
     border: 1px solid transparent;
     border-radius: var(--radius-sm);
@@ -534,7 +553,30 @@
 
     .admin-nav {
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 4px;
+        align-items: start;
+        gap: 4px 8px;
+    }
+
+    .admin-nav-group {
+        grid-column: 1 / -1;
+    }
+
+    .admin-nav-group:first-child,
+    .admin-nav-group:nth-child(2) {
+        grid-column: auto;
+    }
+
+    .admin-nav-group:last-child {
+        grid-column: 1 / -1;
+    }
+
+    .admin-nav-items {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .admin-nav-group:first-child .admin-nav-items,
+    .admin-nav-group:nth-child(2) .admin-nav-items {
+        grid-template-columns: 1fr;
     }
 
     .admin-nav button {

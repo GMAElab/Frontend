@@ -43,13 +43,19 @@ function routerAdmin() {
 function renderAdminPanel() {
     const container = document.getElementById('dynamic-content');
     const user = adminUser();
-    const modules = [
-        ['overview', 'activity', 'Visão geral', 'Estado do sistema e prioridades'],
-        ['users', 'users', 'Usuários', 'Acessos, papéis e contas'],
-        ['lab', 'microscope', 'Laboratório', 'Equipamentos e POPs'],
-        ['pd', 'flask', 'P&D', 'Processos e planejamento'],
-        ['audit', 'shield', 'Auditoria', 'Histórico e responsabilidades'],
-        ['security', 'lock', 'Segurança', 'Políticas e proteção'],
+    const moduleGroups = [
+        ['Trabalho', [
+            ['overview', 'activity', 'Visão geral', 'Estado do sistema e prioridades'],
+            ['users', 'users', 'Usuários', 'Acessos, papéis e contas'],
+        ]],
+        ['Laboratório', [
+            ['lab', 'microscope', 'Laboratório', 'Equipamentos e POPs'],
+        ]],
+        ['Pesquisa', [
+            ['pd', 'flask', 'P&D', 'Processos e planejamento'],
+            ['audit', 'shield', 'Auditoria', 'Histórico e responsabilidades'],
+            ['security', 'lock', 'Segurança', 'Políticas e proteção'],
+        ]],
     ];
 
     container.innerHTML = `
@@ -79,15 +85,21 @@ function renderAdminPanel() {
                         <strong>6 módulos</strong>
                     </div>
                     <nav class="admin-nav">
-                        ${modules.map(([key, icon, label, description]) => `
-                            <button type="button" data-admin-module="${key}" class="${adminState.module === key ? 'active' : ''}">
-                                <span class="admin-nav-icon">${window.Icon(icon, { size: 17 })}</span>
-                                <span class="admin-nav-copy">
-                                    <strong>${label}</strong>
-                                    <small>${description}</small>
-                                </span>
-                                <span class="admin-nav-arrow">${window.Icon('arrow-right', { size: 14 })}</span>
-                            </button>`).join('')}
+                        ${moduleGroups.map(([groupName, modules]) => `
+                            <section class="admin-nav-group" aria-labelledby="admin-group-${groupName.toLowerCase()}">
+                                <h2 class="admin-nav-group-title" id="admin-group-${groupName.toLowerCase()}">${groupName}</h2>
+                                <div class="admin-nav-items">
+                                    ${modules.map(([key, icon, label, description]) => `
+                                        <button type="button" data-admin-module="${key}" class="${adminState.module === key ? 'active' : ''}">
+                                            <span class="admin-nav-icon">${window.Icon(icon, { size: 17 })}</span>
+                                            <span class="admin-nav-copy">
+                                                <strong>${label}</strong>
+                                                <small>${description}</small>
+                                            </span>
+                                            <span class="admin-nav-arrow">${window.Icon('arrow-right', { size: 14 })}</span>
+                                        </button>`).join('')}
+                                </div>
+                            </section>`).join('')}
                     </nav>
                     <div class="admin-module-rail-foot">
                         <span>Ambiente</span>
