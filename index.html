@@ -1,207 +1,30 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR" data-theme="light">
-<head>  
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Entrar · SGCI / GMAE</title>
-
-    <meta name="color-scheme" content="light dark">
-    <meta name="theme-color" content="#F1F2EF">
-    <script>try { var t = localStorage.getItem('sgci-theme-v3'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; if (localStorage.getItem('sgci-densidade') === 'bancada') document.documentElement.dataset.densidade = 'bancada'; } catch (e) {}</script>
-
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap">
-    <link rel="stylesheet" href="tokens.css?v=9">
-    <link rel="stylesheet" href="css/global.css?v=26">
-    <link rel="stylesheet" href="css/layout.css?v=30">
-    <link rel="stylesheet" href="css/components.css?v=28">
-</head>
-<body>
-    <main class="auth-shell">
-        <div class="auth-topbar">
-            <button type="button" class="theme-toggle" id="auth-theme-btn" aria-label="Alternar tema claro/escuro" title="Alternar tema claro/escuro">
-                <svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
-            </button>
-        </div>
-
-        <div class="auth-container">
-            <header class="auth-hero-brand">
-                <span class="auth-logo-mark" aria-hidden="true"><svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2v6.34L4.24 17.5A2 2 0 0 0 6 20.5h12a2 2 0 0 0 1.76-3L15 8.34V2"/><path d="M8.5 2h7"/><path d="M6.5 14.5h11"/></svg></span>
-                <span class="brand-text">
-                    <span class="brand-line" translate="no"><span class="brand-mark">SGCI</span><span class="brand-chip">GMAE</span></span>
-                    <span class="brand-sub">Laboratório GMAE / LEQM</span>
-                </span>
-            </header>
-
-            <section class="auth-panel login-card">
-                <nav class="auth-switcher" aria-label="Modo de acesso">
-                    <a href="index.html" id="tab-auth-login" class="auth-switch-btn active" aria-current="page" onclick="event.preventDefault(); voltarParaLogin()">Entrar</a>
-                    <a href="#convidado" id="tab-auth-guest" class="auth-switch-btn" onclick="mostrarAcessoConvidado(event)">Convidado</a>
-                    <a href="registro.html" class="auth-switch-btn">Solicitar acesso</a>
-                </nav>
-
-                <!-- 1. FORMULÁRIO DE LOGIN -->
-                <form id="login-form" aria-label="Formulário de Autenticação">
-                    <h1>Bem-vindo de volta</h1>
-                    <p class="lede">Acesse o portal com o e-mail e a senha da sua conta no laboratório.</p>
-
-                    <div class="input-group">
-                        <label for="email">E-mail</label>
-                        <input type="email" id="email" name="email" required autocomplete="username" placeholder="seu.email@instituicao.br" spellcheck="false">
-                    </div>
-
-                    <div class="input-group">
-                        <div class="label-row">
-                            <label for="password">Senha</label>
-                            <a href="#" onclick="mostrarEsqueciSenha(event)">Esqueci a senha</a>
-                        </div>
-                        <div class="password-field">
-                            <input type="password" id="password" name="password" required autocomplete="current-password" placeholder="••••••••">
-                            <button type="button" class="password-toggle" data-target="password" aria-label="Mostrar senha"><svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8Z"/><circle cx="12" cy="12" r="3"/></svg></button>
-                        </div>
-                    </div>
-
-                    <div id="login-feedback" class="feedback-msg" aria-live="polite"></div>
-
-                    <button type="submit" id="btn-login" class="btn btn-primary btn-block">
-                        <span class="btn-text">Entrar no portal</span>
-                        <span class="spinner hidden" aria-hidden="true"></span>
-                    </button>
-
-                    <p class="auth-foot">Ainda sem acesso? <a href="registro.html" id="link-register">Criar conta</a> · <a href="#convidado" onclick="mostrarAcessoConvidado(event)">Agendar como convidado</a></p>
-                </form>
-
-                <!-- 1B. ACESSO COMO CONVIDADO — ETAPA 1 (SOLICITAR CÓDIGO POR E-MAIL) -->
-                <form id="guest-request-form" class="hidden" aria-label="Acesso de Convidado">
-                    <p class="eyebrow">acesso externo</p>
-                    <h1>Entrar como convidado</h1>
-                    <p class="lede">Acesse os equipamentos, seus POPs e o calendário de agendamento usando um código enviado ao seu e-mail.</p>
-
-                    <div class="input-group">
-                        <label for="guest-nome">Nome completo</label>
-                        <input type="text" id="guest-nome" name="guest_nome" required minlength="2" maxlength="120" autocomplete="name" placeholder="Ex.: Maria Souza Lima…">
-                    </div>
-
-                    <div class="input-group">
-                        <label for="guest-email">E-mail</label>
-                        <input type="email" id="guest-email" name="guest_email" required autocomplete="email" placeholder="seu.email@instituicao.br" spellcheck="false">
-                        <span class="help">Enviaremos um código de 6 dígitos para confirmar sua identidade e permitir remarcar ou desmarcar suas reservas.</span>
-                    </div>
-
-                    <div id="guest-req-feedback" class="feedback-msg" aria-live="polite"></div>
-
-                    <button type="submit" id="btn-guest-request" class="btn btn-primary btn-block">
-                        <span class="btn-text">Enviar código por e-mail</span>
-                        <span class="spinner hidden" aria-hidden="true"></span>
-                    </button>
-
-                    <p class="auth-foot">Já é membro do laboratório? <a href="#" onclick="event.preventDefault(); voltarParaLogin()">Entrar com senha</a></p>
-                </form>
-
-                <!-- 1C. ACESSO COMO CONVIDADO — ETAPA 2 (VALIDAR CÓDIGO OTP) -->
-                <form id="guest-verify-form" class="hidden" aria-label="Confirmar Código de Convidado">
-                    <p class="eyebrow">verificação por e-mail</p>
-                    <h1>Digite o código de acesso</h1>
-                    <p class="lede">Enviamos um código de 6 dígitos para <strong id="guest-email-display"></strong>. Confira também a pasta de spam.</p>
-
-                    <div class="input-group">
-                        <label for="guest-otp-code">Código de 6 dígitos</label>
-                        <input type="text" id="guest-otp-code" class="code-input" maxlength="6" required autocomplete="one-time-code" inputmode="numeric" placeholder="000000" spellcheck="false">
-                    </div>
-
-                    <div id="guest-verify-feedback" class="feedback-msg" aria-live="polite"></div>
-
-                    <button type="submit" id="btn-guest-verify" class="btn btn-primary btn-block">
-                        <span class="btn-text">Confirmar e acessar equipamentos</span>
-                        <span class="spinner hidden" aria-hidden="true"></span>
-                    </button>
-
-                    <p class="auth-foot">
-                        <a href="#" id="btn-guest-resend" onclick="reenviarCodigoConvidado(event)">Reenviar código</a>
-                        ·
-                        <a href="#" onclick="event.preventDefault(); voltarEtapaConvidado()">Trocar e-mail</a>
-                    </p>
-                </form>
-
-                <!-- 2. FORMULÁRIO DE 2FA -->
-                <form id="2fa-form" class="hidden" aria-label="Autenticação em Duas Etapas">
-                    <p class="eyebrow">etapa 2 de 2</p>
-                    <h1>Código de verificação</h1>
-                    <p class="lede">Abra o aplicativo Autenticador e digite o código de 6 dígitos.</p>
-
-                    <div class="input-group">
-                        <label for="codigo-2fa">Código de 6 dígitos</label>
-                        <input type="text" id="codigo-2fa" class="code-input" maxlength="8" required autocomplete="one-time-code" inputmode="numeric" placeholder="000000" spellcheck="false">
-                    </div>
-
-                    <div id="2fa-feedback" class="feedback-msg" aria-live="polite"></div>
-
-                    <button type="submit" id="btn-2fa" class="btn btn-primary btn-block">
-                        <span class="btn-text">Validar código</span>
-                        <span class="spinner hidden" aria-hidden="true"></span>
-                    </button>
-
-                    <p class="auth-foot"><a href="index.html">Voltar ao login</a></p>
-                </form>
-
-                <!-- 3. FORMULÁRIO DE RECUPERAÇÃO DE SENHA -->
-                <form id="forgot-password-form" class="hidden" aria-label="Recuperação de Senha">
-                    <p class="eyebrow">recuperação</p>
-                    <h1>Redefinir senha</h1>
-                    <p class="lede">Confirme sua identidade com o Autenticador ou código de backup.</p>
-
-                    <p class="auth-requirements">
-                        Informe <strong>apenas um</strong> dos dois códigos abaixo. Caso não tenha o 2FA ativo, solicite uma senha temporária ao administrador.
-                    </p>
-
-                    <div class="input-group">
-                        <label for="reset-email">E-mail da conta</label>
-                        <input type="email" id="reset-email" required autocomplete="username" placeholder="seu.email@instituicao.br" spellcheck="false">
-                    </div>
-
-                    <div class="input-group">
-                        <label for="reset-new-password">Nova senha</label>
-                        <div class="password-field">
-                            <input type="password" id="reset-new-password" required autocomplete="new-password" placeholder="Mínimo de 8 caracteres…">
-                            <button type="button" class="password-toggle" data-target="reset-new-password" aria-label="Mostrar senha"><svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8Z"/><circle cx="12" cy="12" r="3"/></svg></button>
-                        </div>
-                    </div>
-
-                    <div class="field-grid">
-                        <div class="input-group">
-                            <label for="reset-2fa">Autenticador (6 díg.)</label>
-                            <input type="text" id="reset-2fa" class="mono" maxlength="6" inputmode="numeric" placeholder="000000" spellcheck="false">
-                        </div>
-                        <div class="input-group">
-                            <label for="reset-backup">ou Código de backup</label>
-                            <input type="text" id="reset-backup" class="mono" placeholder="LEQM-…" spellcheck="false">
-                        </div>
-                    </div>
-
-                    <div id="reset-feedback" class="feedback-msg" aria-live="polite"></div>
-
-                    <button type="submit" id="btn-reset" class="btn btn-primary btn-block">
-                        <span class="btn-text">Salvar nova senha</span>
-                        <span class="spinner hidden" aria-hidden="true"></span>
-                    </button>
-
-                    <p class="auth-foot"><a href="#" onclick="event.preventDefault(); voltarParaLogin()" id="link-login">Voltar ao login</a></p>
-                </form>
-            </section>
-        </div>
-    </main>
-
-    <script src="js/api.js?v=6"></script>
-    <script src="js/ui.js?v=3404"></script>
-    <script src="js/salvaguardas.js?v=2"></script>
-    <script src="js/auth.js?v=2004"></script>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#F1F2EF" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>SGCI · LEQM Hub</title>
     <script>
-        document.getElementById('auth-theme-btn')?.addEventListener('click', function () {
-            var next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
-            document.documentElement.dataset.theme = next;
-            try { localStorage.setItem('sgci-theme-v3', next); } catch (e) {}
-        });
+      try {
+        var t = localStorage.getItem('sgci-theme-v3');
+        if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+        if (localStorage.getItem('sgci-densidade') === 'bancada') {
+          document.documentElement.dataset.densidade = 'bancada';
+        }
+      } catch (e) {}
     </script>
-</body>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap"
+    />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
 </html>
