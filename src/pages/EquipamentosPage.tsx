@@ -91,7 +91,7 @@ export function EquipamentosPage() {
     queryFn: () => {
       const p = new URLSearchParams({ skip: String(page * pageSize), limit: String(pageSize) });
       if (search.trim()) p.set('q', search.trim());
-      return apiJsonWithTotal<Equipamento[]>(`/equipments/?${p.toString()}`);
+      return apiJsonWithTotal<Equipamento[]>(`/equipments?${p.toString()}`);
     },
   });
 
@@ -114,7 +114,7 @@ export function EquipamentosPage() {
   // Verificação de nomes semelhantes ao cadastrar
   const similarQuery = useQuery({
     queryKey: ['equipment-similar', form.nome.trim()],
-    queryFn: () => apiJson<Equipamento[]>(`/equipments/?q=${encodeURIComponent(form.nome.trim())}&limit=5`),
+    queryFn: () => apiJson<Equipamento[]>(`/equipments?q=${encodeURIComponent(form.nome.trim())}&limit=5`),
     enabled: formOpen && !editing && form.nome.trim().length >= 3,
     staleTime: 10_000,
   });

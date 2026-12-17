@@ -180,13 +180,13 @@ export function RSpacePage() {
 
   const sgciProcs = useQuery({
     queryKey: ['sgci-procs-rspace'],
-    queryFn: () => apiJson<ProcessoItem[]>('/processes/?limit=200'),
+    queryFn: () => apiJson<ProcessoItem[]>('/processes?limit=200'),
     enabled: sendSgciOpen && sendKind === 'processo',
   });
 
   const sgciPops = useQuery({
     queryKey: ['sgci-pops-rspace'],
-    queryFn: () => apiJson<PopItem[]>('/pops/?limit=200'),
+    queryFn: () => apiJson<PopItem[]>('/pops?limit=200'),
     enabled: sendSgciOpen && sendKind === 'pop',
   });
 

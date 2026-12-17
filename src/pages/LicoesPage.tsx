@@ -101,19 +101,19 @@ export function LicoesPage() {
       if (search.trim()) p.set('q', search.trim());
       if (categoria) p.set('categoria', categoria);
       if (includeArchived && isCoordinator) p.set('inclui_arquivadas', 'true');
-      return apiJsonWithTotal<LicaoItem[]>(`/lessons/?${p.toString()}`);
+      return apiJsonWithTotal<LicaoItem[]>(`/lessons?${p.toString()}`);
     },
   });
 
   const processosQuery = useQuery({
     queryKey: ['processos-select-licoes'],
-    queryFn: () => apiJson<ProcessoItem[]>('/processes/?limit=200'),
+    queryFn: () => apiJson<ProcessoItem[]>('/processes?limit=200'),
     enabled: formOpen,
   });
 
   const equipsQuery = useQuery({
     queryKey: ['equipments-select-licoes'],
-    queryFn: () => apiJson<Equipamento[]>('/equipments/?limit=200'),
+    queryFn: () => apiJson<Equipamento[]>('/equipments?limit=200'),
     enabled: formOpen,
   });
 
@@ -191,7 +191,7 @@ export function LicoesPage() {
       // POST /lessons/ exige barra final no FastAPI!
       const saved = editing
         ? await apiJson<LicaoItem>(`/lessons/${editing.id}`, { method: 'PUT', body: payload })
-        : await apiJson<LicaoItem>('/lessons/', { method: 'POST', body: payload });
+        : await apiJson<LicaoItem>('/lessons', { method: 'POST', body: payload });
 
       for (const file of newFiles.slice(0, 8)) {
         const fd = new FormData();

@@ -159,7 +159,7 @@ export function TarefasPage() {
 
   const processosQuery = useQuery({
     queryKey: ['processos-select'],
-    queryFn: () => apiJson<ProcessoItem[]>('/processes/?limit=200'),
+    queryFn: () => apiJson<ProcessoItem[]>('/processes?limit=200'),
     enabled: formOpen,
   });
 

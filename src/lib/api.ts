@@ -95,7 +95,17 @@ export interface ApiRequestOptions extends Omit<RequestInit, 'body'> {
 
 export async function apiFetch(endpoint: string, options: ApiRequestOptions = {}): Promise<Response> {
   const base = getApiBaseUrl();
-  const clean = endpoint.startsWith('/') ? endpoint : `/${endpoint}`;
+  let clean = endpoint.startsWith('/') ? endpoint : `/${endpoint}`;
+  // Vercel's `/api/:path*` rewrite returns 404 on URLs ending in a trailing slash
+  // (e.g. `/api/equipments/?limit=20`). Strip trailing slashes before `?` or end-of-path
+  // when using the same-origin `/api` proxy (POST/GET `/lessons` is rewritten to `/lessons/`).
+  if (base === '/api') {
+    const qIdx = clean.indexOf('?');
+    const pathPart = qIdx >= 0 ? clean.slice(0, qIdx) : clean;
+    const queryPart = qIdx >= 0 ? clean.slice(qIdx) : '';
+    const trimmed = pathPart.length > 1 ? pathPart.replace(/\/+$/, '') : pathPart;
+    clean = `${trimmed}${queryPart}`;
+  }
   const url = `${base}${clean}`;
 
   const method = (options.method || 'GET').toUpperCase();

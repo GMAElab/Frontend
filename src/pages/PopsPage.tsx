@@ -158,13 +158,13 @@ export function PopsPage() {
       const p = new URLSearchParams({ skip: String(page * pageSize), limit: String(pageSize) });
       if (search.trim()) p.set('q', search.trim());
       if (equipFilter) p.set('equipamento_id', equipFilter);
-      return apiJsonWithTotal<PopItem[]>(`/pops/?${p.toString()}`);
+      return apiJsonWithTotal<PopItem[]>(`/pops?${p.toString()}`);
     },
   });
 
   const equipmentsQuery = useQuery({
     queryKey: ['equipments-select-pops'],
-    queryFn: () => apiJson<Equipamento[]>('/equipments/?limit=500'),
+    queryFn: () => apiJson<Equipamento[]>('/equipments?limit=500'),
     staleTime: 60_000,
   });
 

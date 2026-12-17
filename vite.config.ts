@@ -21,7 +21,8 @@ export default defineConfig(({ mode }) => {
           target: API_TARGET,
           changeOrigin: true,
           secure: true,
-          rewrite: (p) => p.replace(/^\/api/, ''),
+          rewrite: (p) =>
+            p.replace(/^\/api\/lessons(?=\?|$)/, '/lessons/').replace(/^\/api/, ''),
           cookieDomainRewrite: '',
           cookiePathRewrite: '/',
         },

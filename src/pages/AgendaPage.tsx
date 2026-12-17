@@ -120,7 +120,7 @@ export function AgendaPage() {
 
   const equipmentsQuery = useQuery({
     queryKey: ['equipments-all-agenda'],
-    queryFn: () => apiJson<Equipamento[]>('/equipments/?limit=500'),
+    queryFn: () => apiJson<Equipamento[]>('/equipments?limit=500'),
     staleTime: 60_000,
   });
 

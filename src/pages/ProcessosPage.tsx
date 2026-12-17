@@ -194,17 +194,17 @@ export function ProcessosPage() {
 
   const processosQuery = useQuery({
     queryKey: ['processos'],
-    queryFn: () => apiJson<ProcessoItem[]>('/processes/?limit=500'),
+    queryFn: () => apiJson<ProcessoItem[]>('/processes?limit=500'),
   });
 
   const linesQuery = useQuery({
     queryKey: ['process-lines'],
-    queryFn: () => apiJson<Array<{ id: number; nome: string }>>('/process-lines/?limit=200'),
+    queryFn: () => apiJson<Array<{ id: number; nome: string }>>('/process-lines?limit=200'),
   });
 
   const equipmentsQuery = useQuery({
     queryKey: ['equipments-processos'],
-    queryFn: () => apiJson<Equipamento[]>('/equipments/?limit=500'),
+    queryFn: () => apiJson<Equipamento[]>('/equipments?limit=500'),
     staleTime: 60_000,
   });
 
