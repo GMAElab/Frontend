@@ -45,7 +45,7 @@ import { cn } from '@/lib/cn';
 type AnyRec = Record<string, any>;
 
 function ptaBadge(st: string) {
-  if (st === 'consolidado' || st === 'concluido') return <Badge tone="success">Aprovado</Badge>;
+  if (st === 'consolidado' || st === 'concluido') return <Badge tone="success">Terminado</Badge>;
   if (st === 'aguardando_aprovacao') return <Badge tone="review">Aguardando</Badge>;
   if (st === 'devolvido') return <Badge tone="danger">Devolvido</Badge>;
   if (st === 'rascunho') return <Badge tone="warning">Rascunho</Badge>;
