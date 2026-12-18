@@ -81,7 +81,28 @@
   --ctrl-sm: 2rem;      /* 32px */
   --ctrl-md: 2.25rem;   /* 36px */
   --ctrl-lg: 2.5rem;    /* 40px */
-  --sidebar-w: 248px;
+  --sidebar-w: 272px;
+  --sidebar-collapsed-w: 76px;
+
+  /* Dock lateral — Console de Bancada (Obsidian Instrument) */
+  --dock-bg: #141715;
+  --dock-bg-elevated: #1C201D;
+  --dock-surface: rgb(255 255 255 / 0.045);
+  --dock-surface-hover: rgb(255 255 255 / 0.08);
+  --dock-surface-active: rgb(255 255 255 / 0.11);
+  --dock-border: rgb(255 255 255 / 0.08);
+  --dock-border-strong: rgb(255 255 255 / 0.15);
+  --dock-fg: #F4F6F4;
+  --dock-fg-secondary: #BAC3BD;
+  --dock-fg-muted: #8A958E;
+  --dock-accent: #E8590C;
+  --dock-accent-soft: rgb(232 89 12 / 0.18);
+  --dock-accent-border: rgb(232 89 12 / 0.36);
+  --dock-accent-fg: #FF945A;
+  --dock-ok: #3DAE78;
+  --dock-danger-bg: rgb(229 83 63 / 0.16);
+  --dock-danger-fg: #FF8170;
+  --dock-shadow: 0 14px 36px -16px rgb(17 20 18 / 0.42), 0 0 0 1px rgb(17 20 18 / 0.14);
 }
 
 @media screen {
@@ -143,6 +164,26 @@
     --overlay: rgb(0 0 0 / 0.62);
     --shadow-float: none;
     --shadow-pop: 0 0 0 1px var(--border-strong), 0 18px 44px -12px rgb(0 0 0 / 0.65);
+
+    /* Dock lateral — Dark mode */
+    --dock-bg: #0A0C0B;
+    --dock-bg-elevated: #121513;
+    --dock-surface: rgb(255 255 255 / 0.04);
+    --dock-surface-hover: rgb(255 255 255 / 0.075);
+    --dock-surface-active: rgb(255 255 255 / 0.105);
+    --dock-border: rgb(255 255 255 / 0.075);
+    --dock-border-strong: rgb(255 255 255 / 0.14);
+    --dock-fg: #F1F3F1;
+    --dock-fg-secondary: #AFB8B2;
+    --dock-fg-muted: #7F8A83;
+    --dock-accent: #F07A3A;
+    --dock-accent-soft: rgb(240 122 58 / 0.18);
+    --dock-accent-border: rgb(240 122 58 / 0.38);
+    --dock-accent-fg: #FFA26E;
+    --dock-ok: #4CC38A;
+    --dock-danger-bg: rgb(229 83 63 / 0.18);
+    --dock-danger-fg: #FF8775;
+    --dock-shadow: 0 16px 40px -14px rgb(0 0 0 / 0.72), 0 0 0 1px rgb(255 255 255 / 0.06);
   }
 }
 
@@ -159,7 +200,8 @@ html[data-densidade="bancada"] {
   --ctrl-sm: 2.35rem;   /* ~42px */
   --ctrl-md: 2.5rem;    /* ~45px */
   --ctrl-lg: 2.75rem;   /* ~49.5px */
-  --sidebar-w: 268px;
+  --sidebar-w: 304px;
+  --sidebar-collapsed-w: 84px;
 }
 
 @theme inline {
@@ -304,6 +346,66 @@ html[data-densidade="bancada"] {
   border: 1px solid var(--border-strong);
   border-bottom-width: 2px;
   border-radius: 5px;
+}
+
+/* Console lateral (Dock de Bancada) */
+.dock-shell {
+  background-color: var(--dock-bg);
+  background-image:
+    radial-gradient(125% 220px at 0% 0%, rgb(232 89 12 / 0.11), transparent 62%),
+    linear-gradient(180deg, rgb(255 255 255 / 0.03) 0%, transparent 18%);
+  color: var(--dock-fg);
+  box-shadow: var(--dock-shadow);
+}
+
+.dock-top-rule {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--dock-accent) 18%,
+    rgb(255 255 255 / 0.22) 56%,
+    transparent 100%
+  );
+}
+
+.dock-kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.15rem;
+  height: 1.15rem;
+  padding: 0 0.25rem;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--dock-fg-muted);
+  background: rgb(255 255 255 / 0.05);
+  border: 1px solid rgb(255 255 255 / 0.11);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+}
+
+.dock-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(255 255 255 / 0.14) transparent;
+}
+
+.dock-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+
+.dock-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.dock-scroll::-webkit-scrollbar-thumb {
+  background: rgb(255 255 255 / 0.14);
+  border-radius: 9999px;
+}
+
+.dock-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgb(255 255 255 / 0.26);
 }
 
 /* Animações sutis (respeita prefers-reduced-motion) */
