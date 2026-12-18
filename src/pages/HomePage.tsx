@@ -215,7 +215,7 @@ export function HomePage() {
               {alerts.length === 0 ? (
                 <EmptyState
                   title="Nenhuma pendência imediata"
-                  description="Sem relatos devolvidos, tarefas atrasadas ou cadastros pendentes."
+                  description="Sem PTAs devolvidos, tarefas atrasadas ou cadastros pendentes."
                   action={
                     <Button variant="secondary" size="sm" onClick={() => navigate('/equipamentos')}>
                       Consultar equipamentos

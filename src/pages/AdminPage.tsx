@@ -614,7 +614,7 @@ export function AdminPage() {
                 <div>
                   <h3 className="text-[0.9375rem] font-semibold text-fg">Disparo manual de lembretes por e-mail</h3>
                   <p className="text-[0.84375rem] text-fg-muted mt-0.5">
-                    Envia alertas para tarefas atrasadas/vencendo em 48h e relatos de PTA pendentes (respeitando o limite diário).
+                    Envia alertas para tarefas atrasadas/vencendo em 48h e PTAs pendentes (respeitando o limite diário).
                   </p>
                 </div>
                 <Button

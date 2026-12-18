@@ -185,7 +185,7 @@ export function PtaPage() {
     mutationFn: async ({ id, aprovado, motivo }: { id: number; aprovado: boolean; motivo?: string }) =>
       apiJson(`/pta/chefia/avaliar/${id}`, { method: 'PUT', body: { aprovado, motivo } }),
     onSuccess: (_d, vars) => {
-      toast.success(vars.aprovado ? 'Relato aprovado.' : 'Relato devolvido para ajuste.');
+      toast.success(vars.aprovado ? 'PTA aprovado.' : 'PTA devolvido para ajuste.');
       setReturnTarget(null);
       setReturnMotivo('');
       queryClient.invalidateQueries({ queryKey: ['pta-chefia-mes'] });
@@ -197,7 +197,7 @@ export function PtaPage() {
   const aprovarLote = useMutation({
     mutationFn: () => apiJson('/pta/chefia/aprovar-lote', { method: 'POST', body: { ids: selectedIds } }),
     onSuccess: () => {
-      toast.success(`${selectedIds.length} relato(s) aprovado(s) em lote!`);
+      toast.success(`${selectedIds.length} PTA(s) aprovado(s) em lote!`);
       setSelectedIds([]);
       queryClient.invalidateQueries({ queryKey: ['pta-chefia-mes'] });
       queryClient.invalidateQueries({ queryKey: ['painel-resumo'] });
@@ -538,7 +538,7 @@ export function PtaPage() {
                       <Input
                         value={notaText}
                         onChange={(e) => setNotaText(e.target.value)}
-                        placeholder="Adicionar nota ao relato…"
+                        placeholder="Adicionar nota ao PTA…"
                       />
                       <Button variant="secondary" loading={postNota.isPending} onClick={() => postNota.mutate()}>
                         Enviar
@@ -582,7 +582,7 @@ export function PtaPage() {
       <PageHeader
         eyebrow="Coordenação · PTA"
         title="Planejamento mensal"
-        description="Avalie relatos, acompanhe a matriz da equipe, gere sínteses por IA e gerencie os tópicos do ano."
+        description="Avalie PTAs, acompanhe a matriz da equipe, gere sínteses por IA e gerencie os tópicos do ano."
         actions={
           <>
             <Button variant="secondary" loading={cobrarPendentes.isPending} onClick={() => cobrarPendentes.mutate()}>
@@ -639,13 +639,13 @@ export function PtaPage() {
           )}
 
           {chefiaMesQuery.isLoading ? (
-            <p className="text-fg-muted py-6">Carregando relatos…</p>
+            <p className="text-fg-muted py-6">Carregando PTAs…</p>
           ) : chefiaMesQuery.error ? (
             <ErrorState onRetry={() => chefiaMesQuery.refetch()} />
           ) : aguardando.length === 0 ? (
             <EmptyState
               title="Fila de avaliação zerada"
-              description={`Nenhum relato aguardando avaliação em ${MONTHS_PT[mes - 1]} de ${ano}.`}
+              description={`Nenhum PTA aguardando avaliação em ${MONTHS_PT[mes - 1]} de ${ano}.`}
             />
           ) : (
             <div className="space-y-3">
@@ -757,7 +757,7 @@ export function PtaPage() {
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <h4 className="font-semibold text-fg">{t.titulo}</h4>
-                    <p className="font-mono text-[0.75rem] text-fg-muted">{countApproved} relato(s) aprovado(s)</p>
+                    <p className="font-mono text-[0.75rem] text-fg-muted">{countApproved} PTA(s) aprovado(s)</p>
                   </div>
                   <Button
                     variant="secondary"
